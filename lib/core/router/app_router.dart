@@ -6,7 +6,7 @@ import 'package:project_management_app/features/auth/presentation/views/register
 
 class AppRouter {
   static const login='/login';
-  static const register ='/regester'; 
+  static const register ='/register'; 
 
   static final router=GoRouter(
       initialLocation: login,

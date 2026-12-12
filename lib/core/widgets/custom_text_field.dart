@@ -10,7 +10,7 @@ class CustomTextField extends StatelessWidget {
     this.prefixIcon,
     this.obscureText = false,
     this.keyboardType,
-    this.validator,
+    this.validator, this.suffixIcon, this.onSuffixPressed,
   });
 
   final TextEditingController controller;
@@ -20,6 +20,8 @@ class CustomTextField extends StatelessWidget {
   final bool obscureText;
   final TextInputType? keyboardType;
   final String? Function(String?)? validator;
+  final IconData? suffixIcon;
+  final VoidCallback? onSuffixPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +36,14 @@ class CustomTextField extends StatelessWidget {
         prefixIcon: prefixIcon == null
             ? null
             : Icon(prefixIcon),
+
+             suffixIcon: suffixIcon == null
+            ? null
+            : IconButton(
+                onPressed: onSuffixPressed,
+                icon: Icon(suffixIcon),
+              ),
+            
       ),
     );
   }
