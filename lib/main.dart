@@ -5,7 +5,7 @@ import 'package:project_management_app/core/router/app_router.dart';
 
 import 'core/di/injection_container.dart';
 import 'firebase_options.dart';
-
+import 'core/theme/app_theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -26,9 +26,9 @@ class MyApp extends StatelessWidget {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       title: 'Task Manager',
-      theme: ThemeData(
-        useMaterial3: true,
-      ),
+      theme: AppTheme.lightTheme,
+        
+    
       routerConfig: AppRouter.router,
       
     );
