@@ -1,4 +1,3 @@
-
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../domain/entities/app_user.dart';
@@ -20,10 +19,7 @@ class AuthUserModel extends AppUser {
     );
   }
 
-  factory AuthUserModel.fromFirestore(
-    Map<String, dynamic> json,
-    String id,
-  ) {
+  factory AuthUserModel.fromFirestore(Map<String, dynamic> json, String id) {
     return AuthUserModel(
       id: id,
       name: json['name'] as String? ?? '',
@@ -33,11 +29,6 @@ class AuthUserModel extends AppUser {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'uid': id,
-      'name': name,
-      'email': email,
-      'photoUrl': photoUrl,
-    };
+    return {'uid': id, 'name': name, 'email': email, 'photoUrl': photoUrl};
   }
 }

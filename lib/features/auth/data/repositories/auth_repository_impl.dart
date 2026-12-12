@@ -4,9 +4,8 @@ import '../datasources/auth_remote_data_source.dart';
 import '../models/auth_user_model.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
-  AuthRepositoryImpl({
-    required AuthRemoteDataSource remoteDataSource,
-  }) : _remoteDataSource = remoteDataSource;
+  AuthRepositoryImpl({required AuthRemoteDataSource remoteDataSource})
+    : _remoteDataSource = remoteDataSource;
 
   final AuthRemoteDataSource _remoteDataSource;
 
@@ -22,17 +21,13 @@ class AuthRepositoryImpl implements AuthRepository {
       password: password,
     );
 
-    final userData =
-        await _remoteDataSource.getUserProfile(firebaseUser.uid);
+    final userData = await _remoteDataSource.getUserProfile(firebaseUser.uid);
 
     if (userData == null) {
       throw Exception('User profile not found');
     }
 
-    return AuthUserModel.fromFirestore(
-      userData,
-      firebaseUser.uid,
-    );
+    return AuthUserModel.fromFirestore(userData, firebaseUser.uid);
   }
 
   @override
@@ -45,17 +40,13 @@ class AuthRepositoryImpl implements AuthRepository {
       password: password,
     );
 
-    final userData =
-        await _remoteDataSource.getUserProfile(firebaseUser.uid);
+    final userData = await _remoteDataSource.getUserProfile(firebaseUser.uid);
 
     if (userData == null) {
       throw Exception('User profile not found');
     }
 
-    return AuthUserModel.fromFirestore(
-      userData,
-      firebaseUser.uid,
-    );
+    return AuthUserModel.fromFirestore(userData, firebaseUser.uid);
   }
 
   @override
