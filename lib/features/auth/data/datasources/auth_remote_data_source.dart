@@ -38,6 +38,15 @@ final FirebaseFirestore _firestore;
   Future<void> logout() async {
     await _firebaseAuth.signOut();
   }
+
+  Future<Map<String, dynamic>?> getUserProfile(String uid) async {
+  final document = await _firestore
+      .collection('users')
+      .doc(uid)
+      .get();
+
+  return document.data();
+}
 }
   
   
