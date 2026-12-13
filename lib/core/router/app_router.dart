@@ -1,3 +1,4 @@
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import '../../features/auth/presentation/manager/cubit/auth_session_cubit.dart';
 import '../../features/auth/presentation/manager/cubit/auth_session_state.dart';
 import '../../features/auth/presentation/views/login_view.dart';
 import '../../features/auth/presentation/views/register_view.dart';
+import '../../features/auth/presentation/views/session_error_view.dart';
 import '../../features/auth/presentation/views/splash_view.dart';
 import '../../features/dashboard/presentation/views/dashboard_view.dart';
 import '../di/injection_container.dart';
@@ -22,7 +24,7 @@ class GoRouterRefreshStream extends ChangeNotifier {
 
   @override
   void dispose() {
-    _subscription.cancel();
+    unawaited(_subscription.cancel());
     super.dispose();
   }
 }
@@ -32,6 +34,7 @@ class AppRouter {
   static const login = '/login';
   static const register = '/register';
   static const dashboard = '/dashboard';
+  static const sessionError = '/session-error';
 
   static final _sessionCubit = sl<AuthSessionCubit>();
 
@@ -56,11 +59,21 @@ class AppRouter {
         return isAuthRoute ? null : login;
       }
 
+      if (sessionState is SessionFailure) {
+        return location == sessionError ? null : sessionError;
+      }
+
       return null;
     },
     routes: [
-      GoRoute(path: splash, builder: (context, state) => const SplashView()),
-      GoRoute(path: login, builder: (context, state) => const LoginView()),
+      GoRoute(
+        path: splash,
+        builder: (context, state) => const SplashView(),
+      ),
+      GoRoute(
+        path: login,
+        builder: (context, state) => const LoginView(),
+      ),
       GoRoute(
         path: register,
         builder: (context, state) => const RegisterView(),
@@ -68,6 +81,10 @@ class AppRouter {
       GoRoute(
         path: dashboard,
         builder: (context, state) => const DashboardView(),
+      ),
+      GoRoute(
+        path: sessionError,
+        builder: (context, state) => const SessionErrorView(),
       ),
     ],
   );
