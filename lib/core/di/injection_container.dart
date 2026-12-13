@@ -5,6 +5,7 @@ import 'package:get_it/get_it.dart';
 import 'package:project_management_app/features/auth/domain/usecase/login_user.dart';
 import 'package:project_management_app/features/auth/domain/usecase/logout_user.dart';
 import 'package:project_management_app/features/auth/domain/usecase/register_user.dart';
+import 'package:project_management_app/features/auth/presentation/manager/cubit/auth_session_cubit.dart';
 
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
@@ -65,4 +66,10 @@ Future<void> setupDependencies() async {
       logoutUser: sl(),
     ),
   );
+  
+  sl.registerLazySingleton(
+  () => AuthSessionCubit(
+    repository: sl(),
+  ),
+);
 }

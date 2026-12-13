@@ -53,4 +53,29 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> logout() async {
     await _remoteDataSource.logout();
   }
+
+  @override
+Stream<AppUser?> get authStateChanges {
+  return _remoteDataSource.authStateChanges.asyncMap(
+    (firebaseUser) async {
+      if (firebaseUser == null) {
+        return null;
+      }
+
+      final userData = await _remoteDataSource
+          .getUserProfile(firebaseUser.uid);
+
+      if (userData == null) {
+        return AuthUserModel.fromFirebaseUser(firebaseUser);
+      }
+
+      return AuthUserModel.fromFirestore(
+        userData,
+        firebaseUser.uid,
+      );
+    },
+  );
+}
+
+
 }
