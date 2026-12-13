@@ -1,4 +1,3 @@
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:project_management_app/features/auth/domain/usecase/login_user.dart';
 import 'package:project_management_app/features/auth/domain/usecase/logout_user.dart';
@@ -13,10 +12,10 @@ class AuthCubit extends Cubit<AuthState> {
     required RegisterUser registerUser,
     required LoginUser loginUser,
     required LogoutUser logoutUser,
-  })  : _registerUser = registerUser,
-        _loginUser = loginUser,
-        _logoutUser = logoutUser,
-        super(const AuthInitial());
+  }) : _registerUser = registerUser,
+       _loginUser = loginUser,
+       _logoutUser = logoutUser,
+       super(const AuthInitial());
 
   final RegisterUser _registerUser;
   final LoginUser _loginUser;
@@ -45,17 +44,11 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  Future<void> login({
-    required String email,
-    required String password,
-  }) async {
+  Future<void> login({required String email, required String password}) async {
     emit(const AuthLoading());
 
     try {
-      final user = await _loginUser(
-        email: email,
-        password: password,
-      );
+      final user = await _loginUser(email: email, password: password);
 
       currentUser = user;
       emit(AuthSuccess(user));

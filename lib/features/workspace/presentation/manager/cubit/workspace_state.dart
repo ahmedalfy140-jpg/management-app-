@@ -1,8 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:project_management_app/features/workspace/domain/entities/workspace_entity.dart';
 
-
-
 abstract class WorkspaceState extends Equatable {
   const WorkspaceState();
 

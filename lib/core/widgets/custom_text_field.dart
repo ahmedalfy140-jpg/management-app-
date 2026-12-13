@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class CustomTextField extends StatelessWidget {
@@ -10,7 +9,9 @@ class CustomTextField extends StatelessWidget {
     this.prefixIcon,
     this.obscureText = false,
     this.keyboardType,
-    this.validator, this.suffixIcon, this.onSuffixPressed,
+    this.validator,
+    this.suffixIcon,
+    this.onSuffixPressed,
   });
 
   final TextEditingController controller;
@@ -33,17 +34,11 @@ class CustomTextField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        prefixIcon: prefixIcon == null
-            ? null
-            : Icon(prefixIcon),
+        prefixIcon: prefixIcon == null ? null : Icon(prefixIcon),
 
-             suffixIcon: suffixIcon == null
+        suffixIcon: suffixIcon == null
             ? null
-            : IconButton(
-                onPressed: onSuffixPressed,
-                icon: Icon(suffixIcon),
-              ),
-            
+            : IconButton(onPressed: onSuffixPressed, icon: Icon(suffixIcon)),
       ),
     );
   }

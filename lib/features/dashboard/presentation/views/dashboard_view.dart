@@ -6,11 +6,7 @@ class DashboardView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
-      body: Center(
-        child: Text(
-          'Welcome to Task Manager Dashboard!',
-        ),
-      ),
+      body: Center(child: Text('Welcome to Task Manager Dashboard!')),
     );
   }
 }

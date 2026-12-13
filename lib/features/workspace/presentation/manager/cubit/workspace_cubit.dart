@@ -5,33 +5,26 @@ import 'package:project_management_app/features/workspace/domain/entities/worksp
 import 'package:project_management_app/features/workspace/domain/usecases/create_workspace_usecase.dart';
 import 'package:project_management_app/features/workspace/domain/usecases/get_user_workspaces_usecase.dart';
 
-
 import 'workspace_state.dart';
 
 class WorkspaceCubit extends Cubit<WorkspaceState> {
   WorkspaceCubit({
     required CreateWorkspaceUsecase createWorkspace,
     required GetUserWorkspacesUsecase getUserWorkspaces,
-  })  : _createWorkspace = createWorkspace,
-        _getUserWorkspaces = getUserWorkspaces,
-        super(const WorkspaceInitial());
+  }) : _createWorkspace = createWorkspace,
+       _getUserWorkspaces = getUserWorkspaces,
+       super(const WorkspaceInitial());
 
   final CreateWorkspaceUsecase _createWorkspace;
   final GetUserWorkspacesUsecase _getUserWorkspaces;
 
   StreamSubscription<List<WorkspaceEntity>>? _workspacesSubscription;
 
-  Future<void> create({
-    required String name,
-    required String ownerId,
-  }) async {
+  Future<void> create({required String name, required String ownerId}) async {
     emit(const WorkspaceOperationLoading());
 
     try {
-      final workspace = await _createWorkspace(
-        name: name,
-        ownerId: ownerId,
-      );
+      final workspace = await _createWorkspace(name: name, ownerId: ownerId);
 
       emit(WorkspaceCreated(workspace));
 

@@ -50,5 +50,6 @@ class AuthRemoteDataSource {
 
     return document.data();
   }
-  Stream <User?> get authStateChanges => _firebaseAuth.authStateChanges();
+
+  Stream<User?> get authStateChanges => _firebaseAuth.authStateChanges();
 }

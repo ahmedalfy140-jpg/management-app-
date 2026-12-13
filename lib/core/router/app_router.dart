@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -38,24 +37,19 @@ class AppRouter {
 
   static final router = GoRouter(
     initialLocation: splash,
-    refreshListenable: GoRouterRefreshStream(
-      _sessionCubit.stream,
-    ),
+    refreshListenable: GoRouterRefreshStream(_sessionCubit.stream),
     redirect: (context, state) {
       final sessionState = _sessionCubit.state;
       final location = state.matchedLocation;
 
-      final isAuthRoute =
-          location == login || location == register;
+      final isAuthRoute = location == login || location == register;
 
       if (sessionState is SessionLoading) {
         return location == splash ? null : splash;
       }
 
       if (sessionState is SessionAuthenticated) {
-        return isAuthRoute || location == splash
-            ? dashboard
-            : null;
+        return isAuthRoute || location == splash ? dashboard : null;
       }
 
       if (sessionState is SessionUnauthenticated) {
@@ -65,14 +59,8 @@ class AppRouter {
       return null;
     },
     routes: [
-      GoRoute(
-        path: splash,
-        builder: (context, state) => const SplashView(),
-      ),
-      GoRoute(
-        path: login,
-        builder: (context, state) => const LoginView(),
-      ),
+      GoRoute(path: splash, builder: (context, state) => const SplashView()),
+      GoRoute(path: login, builder: (context, state) => const LoginView()),
       GoRoute(
         path: register,
         builder: (context, state) => const RegisterView(),

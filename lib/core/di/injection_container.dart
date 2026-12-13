@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
@@ -23,78 +22,47 @@ final sl = GetIt.instance;
 Future<void> setupDependencies() async {
   // External dependencies
 
-  sl.registerLazySingleton<FirebaseAuth>(
-    () => FirebaseAuth.instance,
-  );
+  sl.registerLazySingleton<FirebaseAuth>(() => FirebaseAuth.instance);
 
-  sl.registerLazySingleton<FirebaseFirestore>(
-    () => FirebaseFirestore.instance,
-  );
+  sl.registerLazySingleton<FirebaseFirestore>(() => FirebaseFirestore.instance);
 
   // Data sources
 
   sl.registerLazySingleton<AuthRemoteDataSource>(
-    () => AuthRemoteDataSource(
-      firebaseAuth: sl(),
-      firestore: sl(),
-    ),
+    () => AuthRemoteDataSource(firebaseAuth: sl(), firestore: sl()),
   );
 
   // Repositories
 
   sl.registerLazySingleton<AuthRepository>(
-    () => AuthRepositoryImpl(
-      remoteDataSource: sl(),
-    ),
+    () => AuthRepositoryImpl(remoteDataSource: sl()),
   );
 
   // Use cases
 
-  sl.registerLazySingleton(
-    () => RegisterUser(sl()),
-  );
+  sl.registerLazySingleton(() => RegisterUser(sl()));
 
-  sl.registerLazySingleton(
-    () => LoginUser(sl()),
-  );
+  sl.registerLazySingleton(() => LoginUser(sl()));
 
-  sl.registerLazySingleton(
-    () => LogoutUser(sl()),
-  );
+  sl.registerLazySingleton(() => LogoutUser(sl()));
 
   // Cubit
 
   sl.registerFactory(
-    () => AuthCubit(
-      registerUser: sl(),
-      loginUser: sl(),
-      logoutUser: sl(),
-    ),
+    () => AuthCubit(registerUser: sl(), loginUser: sl(), logoutUser: sl()),
   );
-  
-  sl.registerLazySingleton(
-  () => AuthSessionCubit(
-    repository: sl(),
-  ),
-);
-// Workspace
-sl.registerLazySingleton<WorkspaceRemoteDataSource>(
-  () => WorkspaceRemoteDataSource(
-    firestore: sl(),
-  ),
-);
 
-sl.registerLazySingleton<WorkspaceRepository>(
-  () => WorkspaceRepositoryImpl(
-    remoteDataSource: sl(),
-  ),
-);
+  sl.registerLazySingleton(() => AuthSessionCubit(repository: sl()));
+  // Workspace
+  sl.registerLazySingleton<WorkspaceRemoteDataSource>(
+    () => WorkspaceRemoteDataSource(firestore: sl()),
+  );
 
-sl.registerLazySingleton(
-  () => CreateWorkspaceUsecase(sl()),
-);
+  sl.registerLazySingleton<WorkspaceRepository>(
+    () => WorkspaceRepositoryImpl(remoteDataSource: sl()),
+  );
 
-sl.registerLazySingleton(
-  () => GetUserWorkspacesUsecase(sl()),
-);
+  sl.registerLazySingleton(() => CreateWorkspaceUsecase(sl()));
+
+  sl.registerLazySingleton(() => GetUserWorkspacesUsecase(sl()));
 }

@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,10 +6,9 @@ import '../../../domain/repositories/auth_repository.dart';
 import 'auth_session_state.dart';
 
 class AuthSessionCubit extends Cubit<AuthSessionState> {
-  AuthSessionCubit({
-    required AuthRepository repository,
-  })  : _repository = repository,
-        super(const SessionLoading());
+  AuthSessionCubit({required AuthRepository repository})
+    : _repository = repository,
+      super(const SessionLoading());
 
   final AuthRepository _repository;
 

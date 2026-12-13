@@ -11,10 +11,6 @@ class RegisterUser {
     required String email,
     required String password,
   }) {
-    return repository.register(
-      name: name,
-      email: email,
-      password: password,
-    );
+    return repository.register(name: name, email: email, password: password);
   }
 }
