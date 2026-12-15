@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-import '../../../../core/di/injection_container.dart';
-import '../../../auth/presentation/manager/cubit/auth_session_cubit.dart';
-import '../../../auth/presentation/manager/cubit/auth_session_state.dart';
-import '../manager/cubit/workspace_cubit.dart';
-import '../manager/cubit/workspace_state.dart';
-import '../widgets/create_workspace_dialog.dart';
-import '../widgets/workspace_card.dart';
+import 'package:project_management_app/core/di/injection_container.dart';
+import 'package:project_management_app/features/auth/presentation/manager/cubit/auth_session_cubit.dart';
+import 'package:project_management_app/features/auth/presentation/manager/cubit/auth_session_state.dart';
+import 'package:project_management_app/features/workspace/presentation/manager/cubit/workspace_cubit.dart';
+import 'package:project_management_app/features/workspace/presentation/manager/cubit/workspace_state.dart';
+import 'package:project_management_app/features/workspace/presentation/widgets/create_workspace_dialog.dart';
+import 'package:project_management_app/features/workspace/presentation/widgets/workspace_card.dart';
 
 class WorkspacesView extends StatelessWidget {
   const WorkspacesView({super.key});

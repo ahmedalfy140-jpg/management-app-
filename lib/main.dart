@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:project_management_app/core/theme/app_theme.dart';
+import 'package:project_management_app/features/workspace/presentation/manager/cubit/workspace_cubit.dart';
 
 import 'core/di/injection_container.dart';
 import 'core/router/app_router.dart';
@@ -15,7 +16,9 @@ Future<void> main() async {
   await setupDependencies();
 
   sl<AuthSessionCubit>().startListening();
-
+print(
+  'WorkspaceCubit registered: ${sl.isRegistered<WorkspaceCubit>()}',
+);
   runApp(const MyApp());
 }
 
