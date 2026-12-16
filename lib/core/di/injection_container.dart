@@ -2,6 +2,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
+import 'package:project_management_app/features/projects/data/data/project_remote_data_source.dart';
+import 'package:project_management_app/features/projects/data/repositories_impl/project_repository_impl.dart';
+import 'package:project_management_app/features/projects/domain/repo/project_repository.dart';
+import 'package:project_management_app/features/projects/domain/usecase/create_project_usecase.dart';
+import 'package:project_management_app/features/projects/domain/usecase/get_workspace_projects_usecase.dart';
 
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
@@ -113,4 +118,30 @@ Future<void> setupDependencies() async {
       getUserWorkspaces: sl(),
     ),
   );
+
+  // Projects Data Source
+
+sl.registerLazySingleton<ProjectRemoteDataSource>(
+  () => ProjectRemoteDataSource(
+    firestore: sl(),
+  ),
+);
+
+// Projects Repository
+
+sl.registerLazySingleton<ProjectRepository>(
+  () => ProjectRepositoryImpl(
+    remoteDataSource: sl(),
+  ),
+);
+
+// Projects Use Cases
+
+sl.registerLazySingleton(
+  () => CreateProjectUsecase(sl()),
+);
+
+sl.registerLazySingleton(
+  () => GetWorkspaceProjectsUsecase(sl()),
+);
 }
