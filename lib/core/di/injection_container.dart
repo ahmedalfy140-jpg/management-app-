@@ -7,6 +7,7 @@ import 'package:project_management_app/features/projects/data/repositories_impl/
 import 'package:project_management_app/features/projects/domain/repo/project_repository.dart';
 import 'package:project_management_app/features/projects/domain/usecase/create_project_usecase.dart';
 import 'package:project_management_app/features/projects/domain/usecase/get_workspace_projects_usecase.dart';
+import 'package:project_management_app/features/projects/presentation/manager/cubit/project_cubit.dart';
 
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
@@ -143,5 +144,14 @@ sl.registerLazySingleton(
 
 sl.registerLazySingleton(
   () => GetWorkspaceProjectsUsecase(sl()),
+);
+
+// Project Cubit
+
+sl.registerFactory<ProjectCubit>(
+  () => ProjectCubit(
+    createProject: sl(),
+    getWorkspaceProjects: sl(),
+  ),
 );
 }
