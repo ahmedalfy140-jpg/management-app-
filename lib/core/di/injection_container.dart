@@ -19,6 +19,7 @@ import 'package:project_management_app/features/team/data/datasources/team_remot
 import 'package:project_management_app/features/team/data/repositories/team_repository_impl.dart';
 import 'package:project_management_app/features/team/domain/repositories/team_repository.dart';
 import 'package:project_management_app/features/team/domain/usecase/get_workspace_members_usecase.dart';
+import 'package:project_management_app/features/team/presentation/manager/cubit/team_cubit.dart';
 
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
@@ -206,5 +207,10 @@ sl.registerLazySingleton<TeamRepository>(
 
 sl.registerLazySingleton(
   () => GetWorkspaceMembersUsecase(sl()),
+);
+sl.registerFactory<TeamCubit>(
+  () => TeamCubit(
+    getWorkspaceMembers: sl(),
+  ),
 );
 }

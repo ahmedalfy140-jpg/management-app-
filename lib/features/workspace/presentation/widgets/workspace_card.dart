@@ -1,17 +1,18 @@
+
 import 'package:flutter/material.dart';
 import 'package:project_management_app/features/workspace/domain/entities/workspace_entity.dart';
-
-
 
 class WorkspaceCard extends StatelessWidget {
   const WorkspaceCard({
     super.key,
     required this.workspace,
     required this.onTap,
+    this.onTeamTap,
   });
 
   final WorkspaceEntity workspace;
   final VoidCallback onTap;
+  final VoidCallback? onTeamTap;
 
   @override
   Widget build(BuildContext context) {
@@ -43,11 +44,19 @@ class WorkspaceCard extends StatelessWidget {
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 6),
-          child: Text(
-            '${workspace.memberIds.length} members',
-          ),
+          child: Text('${workspace.memberIds.length} members'),
         ),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              tooltip: 'Team Members',
+              onPressed: onTeamTap,
+              icon: const Icon(Icons.people_outline),
+            ),
+            const Icon(Icons.arrow_forward_ios, size: 16),
+          ],
+        ),
       ),
     );
   }

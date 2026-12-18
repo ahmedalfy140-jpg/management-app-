@@ -4,6 +4,7 @@ import 'package:project_management_app/core/di/injection_container.dart';
 import 'package:project_management_app/features/auth/presentation/manager/cubit/auth_session_cubit.dart';
 import 'package:project_management_app/features/auth/presentation/manager/cubit/auth_session_state.dart';
 import 'package:project_management_app/features/projects/presentation/views/projects_view.dart';
+import 'package:project_management_app/features/team/presentation/views/team_members_view.dart';
 import 'package:project_management_app/features/workspace/presentation/manager/cubit/workspace_cubit.dart';
 import 'package:project_management_app/features/workspace/presentation/manager/cubit/workspace_state.dart';
 import 'package:project_management_app/features/workspace/presentation/widgets/create_workspace_dialog.dart';
@@ -25,8 +26,7 @@ class _WorkspacesContent extends StatefulWidget {
   const _WorkspacesContent();
 
   @override
-  State<_WorkspacesContent> createState() =>
-      _WorkspacesContentState();
+  State<_WorkspacesContent> createState() => _WorkspacesContentState();
 }
 
 class _WorkspacesContentState extends State<_WorkspacesContent> {
@@ -37,9 +37,7 @@ class _WorkspacesContentState extends State<_WorkspacesContent> {
     final sessionState = sl<AuthSessionCubit>().state;
 
     if (sessionState is SessionAuthenticated) {
-      context.read<WorkspaceCubit>().watchWorkspaces(
-            sessionState.user.id,
-          );
+      context.read<WorkspaceCubit>().watchWorkspaces(sessionState.user.id);
     }
   }
 
@@ -56,17 +54,15 @@ class _WorkspacesContentState extends State<_WorkspacesContent> {
     if (sessionState is! SessionAuthenticated) return;
 
     await context.read<WorkspaceCubit>().create(
-          name: name,
-          ownerId: sessionState.user.id,
-        );
+      name: name,
+      ownerId: sessionState.user.id,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Workspaces'),
-      ),
+      appBar: AppBar(title: const Text('My Workspaces')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showCreateWorkspaceDialog,
         icon: const Icon(Icons.add),
@@ -75,16 +71,14 @@ class _WorkspacesContentState extends State<_WorkspacesContent> {
       body: BlocConsumer<WorkspaceCubit, WorkspaceState>(
         listener: (context, state) {
           if (state is WorkspaceFailure) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message)),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.message)));
           }
 
           if (state is WorkspaceCreated) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Workspace created successfully!'),
-              ),
+              const SnackBar(content: Text('Workspace created successfully!')),
             );
           }
         },
@@ -92,15 +86,11 @@ class _WorkspacesContentState extends State<_WorkspacesContent> {
           if (state is WorkspaceLoading ||
               state is WorkspaceInitial ||
               state is WorkspaceOperationLoading) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (state is WorkspaceFailure) {
-            return Center(
-              child: Text(state.message),
-            );
+            return Center(child: Text(state.message));
           }
 
           if (state is WorkspacesLoaded) {
@@ -116,8 +106,7 @@ class _WorkspacesContentState extends State<_WorkspacesContent> {
             return ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: state.workspaces.length,
-              separatorBuilder: (_, __) =>
-                  const SizedBox(height: 12),
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 final workspace = state.workspaces[index];
 
@@ -125,24 +114,31 @@ class _WorkspacesContentState extends State<_WorkspacesContent> {
                   workspace: workspace,
                   onTap: () {
                     // We'll navigate to workspace details later.
-                      Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (_) => ProjectsView(
-        workspace: workspace,
-      ),
-    ),
-  );
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ProjectsView(workspace: workspace),
+                      ),
+                    );
                   },
+
+                   onTeamTap: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => TeamMembersView(
+          workspace: workspace,
+        ),
+      ),
+    );
+  },
                 );
               },
             );
           }
 
           if (state is WorkspaceCreated) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           return const SizedBox.shrink();
