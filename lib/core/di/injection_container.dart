@@ -1,5 +1,6 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 import 'package:project_management_app/features/projects/data/data/project_remote_data_source.dart';
@@ -198,7 +199,7 @@ sl.registerLazySingleton(
 // Team Feature
 
 sl.registerLazySingleton<TeamRemoteDataSource>(
-  () => TeamRemoteDataSource(firestore: sl()),
+  () => TeamRemoteDataSource(firestore: sl(), functions: sl()),
 );
 
 sl.registerLazySingleton<TeamRepository>(
@@ -212,5 +213,8 @@ sl.registerFactory<TeamCubit>(
   () => TeamCubit(
     getWorkspaceMembers: sl(),
   ),
+);
+sl.registerLazySingleton<FirebaseFunctions>(
+  () => FirebaseFunctions.instance,
 );
 }

@@ -16,5 +16,15 @@ class TeamRepositoryImpl implements TeamRepository {
   ) {
     return remoteDataSource.getWorkspaceMembers(workspaceId);
   }
+
+  @override
+Future<void> addWorkspaceMember({
+  required String workspaceId,
+  required String email,
+}) {
+  return remoteDataSource.addWorkspaceMember(
+    workspaceId: workspaceId,
+    email: email,
+  );
 }
-  
+}
