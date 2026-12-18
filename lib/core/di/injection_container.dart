@@ -15,6 +15,10 @@ import 'package:project_management_app/features/tasks/domain/usecases/create_tas
 import 'package:project_management_app/features/tasks/domain/usecases/get_project_tasks_usecase.dart';
 import 'package:project_management_app/features/tasks/domain/usecases/update_task_status_usecase.dart';
 import 'package:project_management_app/features/tasks/presentation/manager/cubit/task_cubit.dart';
+import 'package:project_management_app/features/team/data/datasources/team_remote_data_source.dart';
+import 'package:project_management_app/features/team/data/repositories/team_repository_impl.dart';
+import 'package:project_management_app/features/team/domain/repositories/team_repository.dart';
+import 'package:project_management_app/features/team/domain/usecase/get_workspace_members_usecase.dart';
 
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
@@ -188,5 +192,19 @@ sl.registerFactory<TaskCubit>(
 
 sl.registerLazySingleton(
   () => UpdateTaskStatusUsecase(sl()),
+);
+
+// Team Feature
+
+sl.registerLazySingleton<TeamRemoteDataSource>(
+  () => TeamRemoteDataSource(firestore: sl()),
+);
+
+sl.registerLazySingleton<TeamRepository>(
+  () => TeamRepositoryImpl(remoteDataSource: sl()),
+);
+
+sl.registerLazySingleton(
+  () => GetWorkspaceMembersUsecase(sl()),
 );
 }
