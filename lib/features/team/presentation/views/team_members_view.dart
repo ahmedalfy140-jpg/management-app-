@@ -1,9 +1,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
 import 'package:project_management_app/core/di/injection_container.dart';
 import 'package:project_management_app/features/team/presentation/manager/cubit/team_cubit.dart';
 import 'package:project_management_app/features/team/presentation/manager/cubit/team_state.dart';
+import 'package:project_management_app/features/team/presentation/widgets/invite_member_dialog.dart';
 import 'package:project_management_app/features/workspace/domain/entities/workspace_entity.dart';
 
 class TeamMembersView extends StatelessWidget {
@@ -16,11 +19,30 @@ class TeamMembersView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final currentUser = sl<FirebaseAuth>().currentUser;
+
     return BlocProvider(
       create: (_) => sl<TeamCubit>()..watchMembers(workspace.id),
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Team Members'),
+          actions: [
+            IconButton(
+              tooltip: 'Invite member',
+              icon: const Icon(Icons.person_add_alt_1),
+              onPressed: currentUser == null
+                  ? null
+                  : () {
+                      showDialog(
+                        context: context,
+                        builder: (_) => InviteMemberDialog(
+                          workspaceId: workspace.id,
+                          invitedBy: currentUser.uid,
+                        ),
+                      );
+                    },
+            ),
+          ],
         ),
         body: BlocBuilder<TeamCubit, TeamState>(
           builder: (context, state) {

@@ -1,18 +1,20 @@
+import 'package:project_management_app/features/team/domain/usecase/send_workspace_invitation_usecase.dart';
 
-import 'package:project_management_app/features/team/domain/repositories/team_repository.dart';
 
 class AddWorkspaceMemberUsecase {
-  const AddWorkspaceMemberUsecase(this.repository);
+  const AddWorkspaceMemberUsecase(this._sendInvitation);
 
-  final TeamRepository repository;
+  final SendWorkspaceInvitationUsecase _sendInvitation;
 
   Future<void> call({
     required String workspaceId,
     required String email,
+    required String invitedBy,
   }) {
-    return repository.addWorkspaceMember(
+    return _sendInvitation(
       workspaceId: workspaceId,
-      email: email,
+      invitedEmail: email,
+      invitedBy: invitedBy,
     );
   }
 }

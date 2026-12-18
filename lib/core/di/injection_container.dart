@@ -1,14 +1,15 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
+
 import 'package:project_management_app/features/projects/data/data/project_remote_data_source.dart';
 import 'package:project_management_app/features/projects/data/repositories_impl/project_repository_impl.dart';
 import 'package:project_management_app/features/projects/domain/repo/project_repository.dart';
 import 'package:project_management_app/features/projects/domain/usecase/create_project_usecase.dart';
 import 'package:project_management_app/features/projects/domain/usecase/get_workspace_projects_usecase.dart';
 import 'package:project_management_app/features/projects/presentation/manager/cubit/project_cubit.dart';
+
 import 'package:project_management_app/features/tasks/data/data/task_remote_data_source.dart';
 import 'package:project_management_app/features/tasks/data/repositories/task_repository_impl.dart';
 import 'package:project_management_app/features/tasks/domain/repositories/task_repository.dart';
@@ -16,10 +17,15 @@ import 'package:project_management_app/features/tasks/domain/usecases/create_tas
 import 'package:project_management_app/features/tasks/domain/usecases/get_project_tasks_usecase.dart';
 import 'package:project_management_app/features/tasks/domain/usecases/update_task_status_usecase.dart';
 import 'package:project_management_app/features/tasks/presentation/manager/cubit/task_cubit.dart';
+
 import 'package:project_management_app/features/team/data/datasources/team_remote_data_source.dart';
 import 'package:project_management_app/features/team/data/repositories/team_repository_impl.dart';
 import 'package:project_management_app/features/team/domain/repositories/team_repository.dart';
 import 'package:project_management_app/features/team/domain/usecase/get_workspace_members_usecase.dart';
+import 'package:project_management_app/features/team/domain/usecase/send_workspace_invitation_usecase.dart';
+import 'package:project_management_app/features/team/domain/usecase/get_my_invitations_usecase.dart';
+import 'package:project_management_app/features/team/domain/usecase/accept_workspace_invitation_usecase.dart';
+import 'package:project_management_app/features/team/domain/usecase/add_workspace_member_usecase.dart';
 import 'package:project_management_app/features/team/presentation/manager/cubit/team_cubit.dart';
 
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
@@ -51,7 +57,7 @@ Future<void> setupDependencies() async {
     () => FirebaseFirestore.instance,
   );
 
-  // Auth Data Source
+  // Auth
 
   sl.registerLazySingleton<AuthRemoteDataSource>(
     () => AuthRemoteDataSource(
@@ -60,29 +66,15 @@ Future<void> setupDependencies() async {
     ),
   );
 
-  // Auth Repository
-
   sl.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(
       remoteDataSource: sl(),
     ),
   );
 
-  // Auth Use Cases
-
-  sl.registerLazySingleton(
-    () => RegisterUser(sl()),
-  );
-
-  sl.registerLazySingleton(
-    () => LoginUser(sl()),
-  );
-
-  sl.registerLazySingleton(
-    () => LogoutUser(sl()),
-  );
-
-  // Auth Cubits
+  sl.registerLazySingleton(() => RegisterUser(sl()));
+  sl.registerLazySingleton(() => LoginUser(sl()));
+  sl.registerLazySingleton(() => LogoutUser(sl()));
 
   sl.registerFactory(
     () => AuthCubit(
@@ -93,38 +85,21 @@ Future<void> setupDependencies() async {
   );
 
   sl.registerLazySingleton(
-    () => AuthSessionCubit(
-      repository: sl(),
-    ),
+    () => AuthSessionCubit(repository: sl()),
   );
 
-  // Workspace Data Source
+  // Workspace
 
   sl.registerLazySingleton<WorkspaceRemoteDataSource>(
-    () => WorkspaceRemoteDataSource(
-      firestore: sl(),
-    ),
+    () => WorkspaceRemoteDataSource(firestore: sl()),
   );
-
-  // Workspace Repository
 
   sl.registerLazySingleton<WorkspaceRepository>(
-    () => WorkspaceRepositoryImpl(
-      remoteDataSource: sl(),
-    ),
+    () => WorkspaceRepositoryImpl(remoteDataSource: sl()),
   );
 
-  // Workspace Use Cases
-
-  sl.registerLazySingleton(
-    () => CreateWorkspaceUsecase(sl()),
-  );
-
-  sl.registerLazySingleton(
-    () => GetUserWorkspacesUsecase(sl()),
-  );
-
-  // Workspace Cubit
+  sl.registerLazySingleton(() => CreateWorkspaceUsecase(sl()));
+  sl.registerLazySingleton(() => GetUserWorkspacesUsecase(sl()));
 
   sl.registerFactory<WorkspaceCubit>(
     () => WorkspaceCubit(
@@ -133,88 +108,73 @@ Future<void> setupDependencies() async {
     ),
   );
 
-  // Projects Data Source
+  // Projects
 
-sl.registerLazySingleton<ProjectRemoteDataSource>(
-  () => ProjectRemoteDataSource(
-    firestore: sl(),
-  ),
-);
+  sl.registerLazySingleton<ProjectRemoteDataSource>(
+    () => ProjectRemoteDataSource(firestore: sl()),
+  );
 
-// Projects Repository
+  sl.registerLazySingleton<ProjectRepository>(
+    () => ProjectRepositoryImpl(remoteDataSource: sl()),
+  );
 
-sl.registerLazySingleton<ProjectRepository>(
-  () => ProjectRepositoryImpl(
-    remoteDataSource: sl(),
-  ),
-);
+  sl.registerLazySingleton(() => CreateProjectUsecase(sl()));
+  sl.registerLazySingleton(() => GetWorkspaceProjectsUsecase(sl()));
 
-// Projects Use Cases
+  sl.registerFactory<ProjectCubit>(
+    () => ProjectCubit(
+      createProject: sl(),
+      getWorkspaceProjects: sl(),
+    ),
+  );
 
-sl.registerLazySingleton(
-  () => CreateProjectUsecase(sl()),
-);
+  // Tasks
 
-sl.registerLazySingleton(
-  () => GetWorkspaceProjectsUsecase(sl()),
-);
+  sl.registerLazySingleton<TaskRemoteDataSource>(
+    () => TaskRemoteDataSource(firestore: sl()),
+  );
 
-// Project Cubit
+  sl.registerLazySingleton<TaskRepository>(
+    () => TaskRepositoryImpl(remoteDataSource: sl()),
+  );
 
-sl.registerFactory<ProjectCubit>(
-  () => ProjectCubit(
-    createProject: sl(),
-    getWorkspaceProjects: sl(),
-  ),
-);
+  sl.registerLazySingleton(() => CreateTaskUsecase(sl()));
+  sl.registerLazySingleton(() => GetProjectTasksUsecase(sl()));
+  sl.registerLazySingleton(() => UpdateTaskStatusUsecase(sl()));
 
-// Tasks
-sl.registerLazySingleton<TaskRemoteDataSource>(
-  () => TaskRemoteDataSource(firestore: sl()),
-);
+  sl.registerFactory<TaskCubit>(
+    () => TaskCubit(
+      createTask: sl(),
+      getProjectTasks: sl(),
+      updateTaskStatus: sl(),
+    ),
+  );
 
-sl.registerLazySingleton<TaskRepository>(
-  () => TaskRepositoryImpl(remoteDataSource: sl()),
-);
+  // Team
 
-sl.registerLazySingleton(
-  () => CreateTaskUsecase(sl()),
-);
+  sl.registerLazySingleton<TeamRemoteDataSource>(
+    () => TeamRemoteDataSource(firestore: sl(), functions: sl()),
+  );
 
-sl.registerLazySingleton(
-  () => GetProjectTasksUsecase(sl()),
-);
+  sl.registerLazySingleton<TeamRepository>(
+    () => TeamRepositoryImpl(remoteDataSource: sl()),
+  );
 
-sl.registerFactory<TaskCubit>(
-  () => TaskCubit(
-    createTask: sl(),
-    getProjectTasks: sl(), updateTaskStatus: sl(),
-  ),
-);
+  sl.registerLazySingleton(() => GetWorkspaceMembersUsecase(sl()));
+  sl.registerLazySingleton(() => SendWorkspaceInvitationUsecase(sl()));
+  sl.registerLazySingleton(() => GetMyInvitationsUsecase(sl()));
+  sl.registerLazySingleton(() => AcceptWorkspaceInvitationUsecase(sl()));
 
-sl.registerLazySingleton(
-  () => UpdateTaskStatusUsecase(sl()),
-);
+  sl.registerLazySingleton(
+    () => AddWorkspaceMemberUsecase(sl()),
+  );
 
-// Team Feature
-
-sl.registerLazySingleton<TeamRemoteDataSource>(
-  () => TeamRemoteDataSource(firestore: sl(), functions: sl()),
-);
-
-sl.registerLazySingleton<TeamRepository>(
-  () => TeamRepositoryImpl(remoteDataSource: sl()),
-);
-
-sl.registerLazySingleton(
-  () => GetWorkspaceMembersUsecase(sl()),
-);
-sl.registerFactory<TeamCubit>(
+ sl.registerFactory<TeamCubit>(
   () => TeamCubit(
     getWorkspaceMembers: sl(),
+    addWorkspaceMember: sl(),
+    getMyInvitations: sl(),
+    acceptWorkspaceInvitation: sl(),
   ),
-);
-sl.registerLazySingleton<FirebaseFunctions>(
-  () => FirebaseFunctions.instance,
 );
 }
