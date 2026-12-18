@@ -153,7 +153,7 @@ Future<void> setupDependencies() async {
   // Team
 
   sl.registerLazySingleton<TeamRemoteDataSource>(
-    () => TeamRemoteDataSource(firestore: sl(), functions: sl()),
+    () => TeamRemoteDataSource(firestore: sl()),
   );
 
   sl.registerLazySingleton<TeamRepository>(

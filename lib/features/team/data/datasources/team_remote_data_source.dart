@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:project_management_app/features/team/data/models/workspace_member_model.dart';
 import 'package:project_management_app/features/team/data/models/workspace_invitation_model.dart';
@@ -7,7 +6,8 @@ import 'package:project_management_app/features/team/domain/entities/workspace_i
 
 class TeamRemoteDataSource {
   TeamRemoteDataSource({
-    required FirebaseFirestore firestore, required Object functions,
+    required FirebaseFirestore firestore,
+   
   }) : _firestore = firestore;
 
   final FirebaseFirestore _firestore;
@@ -15,9 +15,7 @@ class TeamRemoteDataSource {
   CollectionReference<Map<String, dynamic>> get _invitations =>
       _firestore.collection('workspaceInvitations');
 
-  Stream<List<WorkspaceMemberModel>> getWorkspaceMembers(
-    String workspaceId,
-  ) {
+  Stream<List<WorkspaceMemberModel>> getWorkspaceMembers(String workspaceId) {
     return _firestore
         .collection('workspaces')
         .doc(workspaceId)
@@ -25,10 +23,7 @@ class TeamRemoteDataSource {
         .snapshots()
         .map(
           (snapshot) => snapshot.docs
-              .map(
-                (document) =>
-                    WorkspaceMemberModel.fromFirestore(document),
-              )
+              .map((document) => WorkspaceMemberModel.fromFirestore(document))
               .toList(),
         );
   }
@@ -44,8 +39,7 @@ class TeamRemoteDataSource {
       throw Exception('Email cannot be empty.');
     }
 
-    final workspaceRef =
-        _firestore.collection('workspaces').doc(workspaceId);
+    final workspaceRef = _firestore.collection('workspaces').doc(workspaceId);
 
     final workspaceSnapshot = await workspaceRef.get();
 
@@ -79,94 +73,82 @@ class TeamRemoteDataSource {
     });
   }
 
-  Stream<List<WorkspaceInvitationModel>> getMyInvitations(
-    String email,
-  ) {
+  Stream<List<WorkspaceInvitationModel>> getMyInvitations(String email) {
     return _invitations
-        .where(
-          'invitedEmail',
-          isEqualTo: email.trim().toLowerCase(),
-        )
+        .where('invitedEmail', isEqualTo: email.trim().toLowerCase())
         .where('status', isEqualTo: 'pending')
         .snapshots()
         .map(
           (snapshot) => snapshot.docs
               .map(
-                (document) =>
-                    WorkspaceInvitationModel.fromFirestore(document),
+                (document) => WorkspaceInvitationModel.fromFirestore(document),
               )
               .toList(),
         );
   }
 
-  Future<void> acceptWorkspaceInvitation({
-    required WorkspaceInvitation invitation,
-    required WorkspaceMember currentUser,
-  }) async {
-    final invitationRef = _invitations.doc(invitation.id);
+  
+Future<void> acceptWorkspaceInvitation({
+  required WorkspaceInvitation invitation,
+  required WorkspaceMember currentUser,
+}) async {
+  final invitationRef = _invitations.doc(invitation.id);
 
-    final workspaceRef =
-        _firestore.collection('workspaces').doc(invitation.workspaceId);
+  final workspaceRef = _firestore
+      .collection('workspaces')
+      .doc(invitation.workspaceId);
 
-    final memberRef =
-        workspaceRef.collection('members').doc(currentUser.id);
+  final memberRef = workspaceRef
+      .collection('members')
+      .doc(currentUser.id);
 
-    await _firestore.runTransaction((transaction) async {
-      // Read all documents before writing.
-      final invitationSnapshot =
-          await transaction.get(invitationRef);
+  await _firestore.runTransaction((transaction) async {
+    // 1. Read invitation
+    final invitationSnapshot = await transaction.get(invitationRef);
 
-      final workspaceSnapshot =
-          await transaction.get(workspaceRef);
+    if (!invitationSnapshot.exists) {
+      throw Exception('Invitation not found.');
+    }
 
-      final memberSnapshot =
-          await transaction.get(memberRef);
+    final invitationData = invitationSnapshot.data()!;
 
-      if (!invitationSnapshot.exists) {
-        throw Exception('Invitation not found.');
-      }
+    // 2. Validate invitation
+    if (invitationData['status'] != 'pending') {
+      throw Exception('This invitation is no longer pending.');
+    }
 
-      if (!workspaceSnapshot.exists) {
-        throw Exception('Workspace not found.');
-      }
+    if (invitationData['workspaceId'] != invitation.workspaceId) {
+      throw Exception('Invalid invitation workspace.');
+    }
 
-      final invitationData = invitationSnapshot.data()!;
-      final workspaceData = workspaceSnapshot.data()!;
+    if ((invitationData['invitedEmail'] as String?)
+            ?.trim()
+            .toLowerCase() !=
+        currentUser.email.trim().toLowerCase()) {
+      throw Exception('This invitation belongs to another email.');
+    }
 
-      if (invitationData['status'] != 'pending') {
-        throw Exception('This invitation is no longer pending.');
-      }
-
-      if (invitationData['workspaceId'] != invitation.workspaceId) {
-        throw Exception('Invalid invitation workspace.');
-      }
-
-      if ((invitationData['invitedEmail'] as String?)
-              ?.toLowerCase() !=
-          currentUser.email.trim().toLowerCase()) {
-        throw Exception('This invitation belongs to another email.');
-      }
-
-      if (memberSnapshot.exists) {
-        throw Exception('You are already a workspace member.');
-      }
-
-      transaction.set(memberRef, {
-        'name': currentUser.name,
-        'email': currentUser.email,
-        'photoUrl': currentUser.photoUrl,
-        'role': 'member',
-        'joinedAt': FieldValue.serverTimestamp(),
-      });
-
-      transaction.update(workspaceRef, {
-        'memberIds': FieldValue.arrayUnion([currentUser.id]),
-      });
-
-      transaction.update(invitationRef, {
-        'status': 'accepted',
-        'acceptedAt': FieldValue.serverTimestamp(),
-      });
+    // 3. Create member
+    transaction.set(memberRef, {
+      'name': currentUser.name,
+      'email': currentUser.email.trim().toLowerCase(),
+      'photoUrl': currentUser.photoUrl,
+      'role': 'member',
+      'invitationId': invitation.id,
+      'joinedAt': FieldValue.serverTimestamp(),
     });
-  }
+
+    // 4. Add user to workspace
+    transaction.update(workspaceRef, {
+      'memberIds': FieldValue.arrayUnion([currentUser.id]),
+    });
+
+    // 5. Mark invitation as accepted
+    transaction.update(invitationRef, {
+      'status': 'accepted',
+      'acceptedAt': FieldValue.serverTimestamp(),
+    });
+  });
+}
+
 }
