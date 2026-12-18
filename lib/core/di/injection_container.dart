@@ -8,6 +8,12 @@ import 'package:project_management_app/features/projects/domain/repo/project_rep
 import 'package:project_management_app/features/projects/domain/usecase/create_project_usecase.dart';
 import 'package:project_management_app/features/projects/domain/usecase/get_workspace_projects_usecase.dart';
 import 'package:project_management_app/features/projects/presentation/manager/cubit/project_cubit.dart';
+import 'package:project_management_app/features/tasks/data/data/task_remote_data_source.dart';
+import 'package:project_management_app/features/tasks/data/repositories/task_repository_impl.dart';
+import 'package:project_management_app/features/tasks/domain/repositories/task_repository.dart';
+import 'package:project_management_app/features/tasks/domain/usecases/create_task_usecase.dart';
+import 'package:project_management_app/features/tasks/domain/usecases/get_project_tasks_usecase.dart';
+import 'package:project_management_app/features/tasks/presentation/manager/cubit/task_cubit.dart';
 
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
@@ -152,6 +158,30 @@ sl.registerFactory<ProjectCubit>(
   () => ProjectCubit(
     createProject: sl(),
     getWorkspaceProjects: sl(),
+  ),
+);
+
+// Tasks
+sl.registerLazySingleton<TaskRemoteDataSource>(
+  () => TaskRemoteDataSource(firestore: sl()),
+);
+
+sl.registerLazySingleton<TaskRepository>(
+  () => TaskRepositoryImpl(remoteDataSource: sl()),
+);
+
+sl.registerLazySingleton(
+  () => CreateTaskUsecase(sl()),
+);
+
+sl.registerLazySingleton(
+  () => GetProjectTasksUsecase(sl()),
+);
+
+sl.registerFactory<TaskCubit>(
+  () => TaskCubit(
+    createTask: sl(),
+    getProjectTasks: sl(),
   ),
 );
 }

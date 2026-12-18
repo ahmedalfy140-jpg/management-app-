@@ -51,17 +51,21 @@ class TaskRemoteDataSource {
     );
   }
 
-  Stream<List<TaskModel>> getProjectTasks(String projectId) {
-    return _tasks
-        .where('projectId', isEqualTo: projectId)
-        .snapshots()
-        .map((snapshot) {
-      return snapshot.docs.map((document) {
-        return TaskModel.fromFirestore(
-          document.data(),
-          document.id,
-        );
-      }).toList();
-    });
-  }
+Stream<List<TaskModel>> getProjectTasks( {
+  required String projectId,
+  required String workspaceId,
+}) {
+  return _tasks
+      .where('projectId', isEqualTo: projectId)
+      .where('workspaceId', isEqualTo: workspaceId)
+      .snapshots()
+      .map((snapshot) {
+    return snapshot.docs.map((document) {
+      return TaskModel.fromFirestore(
+        document.data(),
+        document.id,
+      );
+    }).toList();
+  });
+}
 }

@@ -7,7 +7,13 @@ class GetProjectTasksUsecase {
 
   final TaskRepository repository;
 
-  Stream<List<Task>> call(String projectId) {
-    return repository.getProjectTasks(projectId);
-  }
+ Stream<List<Task>> call({
+  required String projectId,
+  required String workspaceId,
+}) {
+  return repository.getProjectTasks(
+    projectId: projectId,
+    workspaceId: workspaceId,
+  );
+}
 }

@@ -9,5 +9,10 @@ Future<Task> createTask({   required String projectId,
     required String createdBy,
     String? assigneeId,
     DateTime? dueDate,});
-      Stream<List<Task>> getProjectTasks(String projectId);
+     
+
+      Stream<List<Task>> getProjectTasks({
+  required String projectId,
+  required String workspaceId,
+});
 }

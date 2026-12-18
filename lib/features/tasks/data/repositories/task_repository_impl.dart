@@ -1,14 +1,11 @@
-
 import 'package:project_management_app/features/tasks/data/data/task_remote_data_source.dart';
 
 import '../../domain/entities/task.dart';
 import '../../domain/repositories/task_repository.dart';
 
-
 class TaskRepositoryImpl implements TaskRepository {
-  TaskRepositoryImpl({
-    required TaskRemoteDataSource remoteDataSource,
-  }) : _remoteDataSource = remoteDataSource;
+  TaskRepositoryImpl({required TaskRemoteDataSource remoteDataSource})
+    : _remoteDataSource = remoteDataSource;
 
   final TaskRemoteDataSource _remoteDataSource;
 
@@ -36,7 +33,13 @@ class TaskRepositoryImpl implements TaskRepository {
   }
 
   @override
-  Stream<List<Task>> getProjectTasks(String projectId) {
-    return _remoteDataSource.getProjectTasks(projectId);
+  Stream<List<Task>> getProjectTasks({
+    required String projectId,
+    required String workspaceId,
+  }) {
+    return _remoteDataSource.getProjectTasks(
+      projectId: projectId,
+      workspaceId: workspaceId,
+    );
   }
 }
