@@ -76,6 +76,16 @@ class _TaskContentState extends State<_TaskContent> {
     );
   }
 
+  void _updateTaskStatus({
+    required String taskId,
+    required TaskStatus status,
+  }) {
+    context.read<TaskCubit>().updateTaskStatus(
+      taskId: taskId,
+      status: status,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -91,7 +101,10 @@ class _TaskContentState extends State<_TaskContent> {
         listener: (context, state) {
           if (state is TaskFailure) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message)),
+              SnackBar(
+                content: Text(state.message),
+                behavior: SnackBarBehavior.floating,
+              ),
             );
           }
         },
@@ -105,7 +118,9 @@ class _TaskContentState extends State<_TaskContent> {
           }
 
           if (state is TaskFailure) {
-            return Center(child: Text(state.message));
+            return Center(
+              child: Text(state.message),
+            );
           }
 
           if (state is TasksLoaded) {
@@ -182,7 +197,15 @@ class _TaskContentState extends State<_TaskContent> {
           )
         else
           ...filteredTasks.map(
-            (task) => TaskCard(task: task),
+            (task) => TaskCard(
+              task: task,
+              onStatusChanged: (newStatus) {
+                _updateTaskStatus(
+                  taskId: task.id,
+                  status: newStatus,
+                );
+              },
+            ),
           ),
       ],
     );

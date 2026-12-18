@@ -68,4 +68,11 @@ Stream<List<TaskModel>> getProjectTasks( {
     }).toList();
   });
 }
+
+Future <void> updateTaskStatus({required String taskId ,required TaskStatus status }) async {
+  await _tasks.doc(taskId).update({'status':status.name});
+}
+
+
+
 }

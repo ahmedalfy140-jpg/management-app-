@@ -7,9 +7,11 @@ class TaskCard extends StatelessWidget {
   const TaskCard({
     super.key,
     required this.task,
+    required this.onStatusChanged,
   });
 
   final Task task;
+  final ValueChanged<TaskStatus> onStatusChanged;
 
   Color _getPriorityColor() {
     switch (task.priority) {
@@ -33,6 +35,17 @@ class TaskCard extends StatelessWidget {
     }
   }
 
+  String _getStatusText(TaskStatus status) {
+    switch (status) {
+      case TaskStatus.todo:
+        return 'To Do';
+      case TaskStatus.inprogress:
+        return 'In Progress';
+      case TaskStatus.done:
+        return 'Done';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -46,6 +59,7 @@ class TaskCard extends StatelessWidget {
               task.title,
               style: Theme.of(context).textTheme.titleMedium,
             ),
+
             if (task.description.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
@@ -54,7 +68,9 @@ class TaskCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ],
+
             const SizedBox(height: 12),
+
             Row(
               children: [
                 Icon(
@@ -77,6 +93,31 @@ class TaskCard extends StatelessWidget {
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
               ],
+            ),
+
+            const SizedBox(height: 12),
+
+            DropdownButtonFormField<TaskStatus>(
+              initialValue: task.status,
+              decoration: const InputDecoration(
+                labelText: 'Task Status',
+                border: OutlineInputBorder(),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+              ),
+              items: TaskStatus.values.map((status) {
+                return DropdownMenuItem<TaskStatus>(
+                  value: status,
+                  child: Text(_getStatusText(status)),
+                );
+              }).toList(),
+              onChanged: (newStatus) {
+                if (newStatus != null && newStatus != task.status) {
+                  onStatusChanged(newStatus);
+                }
+              },
             ),
           ],
         ),

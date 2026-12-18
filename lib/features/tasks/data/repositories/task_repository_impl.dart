@@ -42,4 +42,9 @@ class TaskRepositoryImpl implements TaskRepository {
       workspaceId: workspaceId,
     );
   }
+
+  @override
+  Future<void> updateTaskStatus({required String taskId, required TaskStatus status}) {
+   return _remoteDataSource.updateTaskStatus(taskId: taskId, status: status);
+  }
 }

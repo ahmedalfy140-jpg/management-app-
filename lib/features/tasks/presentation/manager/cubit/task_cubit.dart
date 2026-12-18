@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:project_management_app/features/tasks/domain/usecases/update_task_status_usecase.dart';
 
 import '../../../domain/entities/task.dart';
 import '../../../domain/usecases/create_task_usecase.dart';
@@ -12,12 +13,15 @@ class TaskCubit extends Cubit<TaskState> {
   TaskCubit({
     required CreateTaskUsecase createTask,
     required GetProjectTasksUsecase getProjectTasks,
+    required UpdateTaskStatusUsecase updateTaskStatus,
   })  : _createTask = createTask,
         _getProjectTasks = getProjectTasks,
+          _updateTaskStatus = updateTaskStatus,
         super(const TaskInitial());
 
   final CreateTaskUsecase _createTask;
   final GetProjectTasksUsecase _getProjectTasks;
+  final UpdateTaskStatusUsecase _updateTaskStatus;
 
   StreamSubscription<List<Task>>? _tasksSubscription;
 
@@ -76,4 +80,18 @@ class TaskCubit extends Cubit<TaskState> {
     await _tasksSubscription?.cancel();
     return super.close();
   }
+
+  Future<void> updateTaskStatus({
+  required String taskId,
+  required TaskStatus status,
+}) async {
+  try {
+    await _updateTaskStatus(
+      taskId: taskId,
+      status: status,
+    );
+  } catch (error) {
+    emit(TaskFailure(error.toString()));
+  }
+}
 }

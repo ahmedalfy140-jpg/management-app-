@@ -15,4 +15,9 @@ Future<Task> createTask({   required String projectId,
   required String projectId,
   required String workspaceId,
 });
+
+Future<void> updateTaskStatus({
+  required String taskId,
+  required TaskStatus status,
+});
 }
