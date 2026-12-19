@@ -8,9 +8,9 @@ import 'package:project_management_app/features/auth/presentation/manager/cubit/
 import 'package:project_management_app/features/projects/domain/entities/projects_intities.dart';
 import 'package:project_management_app/features/tasks/domain/entities/task.dart';
 import 'package:project_management_app/features/tasks/domain/entities/task_comment.dart';
-
 import 'package:project_management_app/features/tasks/presentation/manager/cubit/comment_cubit.dart';
 import 'package:project_management_app/features/tasks/presentation/manager/cubit/comment_state.dart';
+import 'package:project_management_app/features/tasks/presentation/widgets/task_comment_card.dart';
 import 'package:project_management_app/features/workspace/domain/entities/workspace_entity.dart';
 
 class TaskDetailsView extends StatelessWidget {
@@ -59,7 +59,8 @@ class _TaskDetailsContent extends StatefulWidget {
 }
 
 class _TaskDetailsContentState extends State<_TaskDetailsContent> {
-  final TextEditingController _commentController = TextEditingController();
+  final TextEditingController _commentController =
+      TextEditingController();
 
   Future<void> _addComment() async {
     final message = _commentController.text.trim();
@@ -81,11 +82,11 @@ class _TaskDetailsContentState extends State<_TaskDetailsContent> {
     );
 
     await context.read<CommentCubit>().createComment(
-      workspaceId: widget.workspace.id,
-      projectId: widget.project.id,
-      taskId: widget.task.id,
-      comment: comment,
-    );
+          workspaceId: widget.workspace.id,
+          projectId: widget.project.id,
+          taskId: widget.task.id,
+          comment: comment,
+        );
 
     if (!mounted) return;
 
@@ -116,47 +117,66 @@ class _TaskDetailsContentState extends State<_TaskDetailsContent> {
                 children: [
                   Text(
                     widget.task.title,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    style: Theme.of(context)
+                        .textTheme
+                        .headlineSmall
+                        ?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                   ),
                   const SizedBox(height: 12),
+
                   Text(
                     widget.task.description.isEmpty
                         ? 'No description provided.'
                         : widget.task.description,
                   ),
+
                   const SizedBox(height: 24),
                   const Divider(),
+
                   _buildInfo('Status', widget.task.status.name),
                   _buildInfo('Priority', widget.task.priority.name),
                   _buildInfo('Project', widget.project.name),
                   _buildInfo('Workspace', widget.workspace.name),
                   _buildInfo('Created By', widget.task.createdBy),
+
                   _buildInfo(
                     'Assignee',
                     widget.task.assigneeId ?? 'Not assigned',
                   ),
+
                   _buildInfo(
                     'Due Date',
                     widget.task.dueDate == null
                         ? 'No due date'
-                        : widget.task.dueDate!.toLocal().toString().split(' ')[0],
+                        : widget.task.dueDate!
+                            .toLocal()
+                            .toString()
+                            .split(' ')[0],
                   ),
+
                   const SizedBox(height: 24),
                   const Divider(),
+
                   Text(
                     'Comments',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleLarge
+                        ?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                   ),
+
                   const SizedBox(height: 12),
+
                   _buildComments(),
                 ],
               ),
             ),
           ),
+
           _buildCommentInput(),
         ],
       ),
@@ -173,7 +193,9 @@ class _TaskDetailsContentState extends State<_TaskDetailsContent> {
             width: 110,
             child: Text(
               title,
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           Expanded(child: Text(value)),
@@ -187,43 +209,35 @@ class _TaskDetailsContentState extends State<_TaskDetailsContent> {
       listener: (context, state) {
         if (state.errorMessage != null) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.errorMessage!)),
+            SnackBar(
+              content: Text(state.errorMessage!),
+            ),
           );
         }
       },
       builder: (context, state) {
         if (state.isLoading && state.comments.isEmpty) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
         }
 
         if (state.comments.isEmpty) {
           return const Padding(
             padding: EdgeInsets.symmetric(vertical: 20),
-            child: Center(child: Text('No comments yet')),
+            child: Center(
+              child: Text('No comments yet'),
+            ),
           );
         }
 
         return Column(
           children: state.comments.map((comment) {
-            return Card(
-              margin: const EdgeInsets.only(bottom: 12),
-              child: ListTile(
-                title: Text(comment.userName),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 6),
-                    Text(comment.message),
-                    const SizedBox(height: 6),
-                    Text(
-                      comment.createdAt == null
-                          ? ''
-                          : comment.createdAt!.toLocal().toString(),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
+            return TaskCommentCard(
+              comment: comment,
+              workspaceId: widget.workspace.id,
+              projectId: widget.project.id,
+              taskId: widget.task.id,
             );
           }).toList(),
         );
@@ -252,12 +266,15 @@ class _TaskDetailsContentState extends State<_TaskDetailsContent> {
             BlocBuilder<CommentCubit, CommentState>(
               builder: (context, state) {
                 return IconButton.filled(
-                  onPressed: state.isSubmitting ? null : _addComment,
+                  onPressed:
+                      state.isSubmitting ? null : _addComment,
                   icon: state.isSubmitting
                       ? const SizedBox(
                           width: 18,
                           height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                          ),
                         )
                       : const Icon(Icons.send),
                 );
