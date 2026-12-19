@@ -44,7 +44,18 @@ class TaskRepositoryImpl implements TaskRepository {
   }
 
   @override
-  Future<void> updateTaskStatus({required String taskId, required TaskStatus status}) {
-   return _remoteDataSource.updateTaskStatus(taskId: taskId, status: status);
+  Future<void> updateTaskStatus({
+    required String taskId,
+    required TaskStatus status,
+  }) {
+    return _remoteDataSource.updateTaskStatus(
+      taskId: taskId,
+      status: status,
+    );
+  }
+
+  @override
+  Future<void> deleteTask({required String taskId}) {
+    return _remoteDataSource.deleteTask(taskId: taskId);
   }
 }

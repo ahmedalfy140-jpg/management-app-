@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,6 +5,7 @@ import 'package:project_management_app/features/tasks/domain/usecases/update_tas
 
 import '../../../domain/entities/task.dart';
 import '../../../domain/usecases/create_task_usecase.dart';
+import '../../../domain/usecases/delete_task_usecase.dart';
 import '../../../domain/usecases/get_project_tasks_usecase.dart';
 import 'task_state.dart';
 
@@ -14,14 +14,17 @@ class TaskCubit extends Cubit<TaskState> {
     required CreateTaskUsecase createTask,
     required GetProjectTasksUsecase getProjectTasks,
     required UpdateTaskStatusUsecase updateTaskStatus,
+    required DeleteTaskUseCase deleteTask,
   })  : _createTask = createTask,
         _getProjectTasks = getProjectTasks,
-          _updateTaskStatus = updateTaskStatus,
+        _updateTaskStatus = updateTaskStatus,
+        _deleteTask = deleteTask,
         super(const TaskInitial());
 
   final CreateTaskUsecase _createTask;
   final GetProjectTasksUsecase _getProjectTasks;
   final UpdateTaskStatusUsecase _updateTaskStatus;
+  final DeleteTaskUseCase _deleteTask;
 
   StreamSubscription<List<Task>>? _tasksSubscription;
 
@@ -75,23 +78,35 @@ class TaskCubit extends Cubit<TaskState> {
     );
   }
 
+  Future<void> updateTaskStatus({
+    required String taskId,
+    required TaskStatus status,
+  }) async {
+    try {
+      await _updateTaskStatus(
+        taskId: taskId,
+        status: status,
+      );
+    } catch (error) {
+      emit(TaskFailure(error.toString()));
+    }
+  }
+
+  Future<void> deleteTask({
+    required String taskId,
+  }) async {
+    try {
+      emit(const TaskOperationLoading());
+
+      await _deleteTask(taskId: taskId);
+    } catch (error) {
+      emit(TaskFailure(error.toString()));
+    }
+  }
+
   @override
   Future<void> close() async {
     await _tasksSubscription?.cancel();
     return super.close();
   }
-
-  Future<void> updateTaskStatus({
-  required String taskId,
-  required TaskStatus status,
-}) async {
-  try {
-    await _updateTaskStatus(
-      taskId: taskId,
-      status: status,
-    );
-  } catch (error) {
-    emit(TaskFailure(error.toString()));
-  }
-}
 }

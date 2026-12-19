@@ -18,6 +18,7 @@ import 'package:project_management_app/features/tasks/domain/repositories/commen
 import 'package:project_management_app/features/tasks/domain/repositories/task_repository.dart';
 import 'package:project_management_app/features/tasks/domain/usecases/comment_usecases.dart';
 import 'package:project_management_app/features/tasks/domain/usecases/create_task_usecase.dart';
+import 'package:project_management_app/features/tasks/domain/usecases/delete_task_usecase.dart';
 import 'package:project_management_app/features/tasks/domain/usecases/get_project_tasks_usecase.dart';
 import 'package:project_management_app/features/tasks/domain/usecases/update_task_status_usecase.dart';
 import 'package:project_management_app/features/tasks/presentation/manager/cubit/comment_cubit.dart';
@@ -135,6 +136,8 @@ Future<void> setupDependencies() async {
 
   // Tasks
 
+    // Tasks
+
   sl.registerLazySingleton<TaskRemoteDataSource>(
     () => TaskRemoteDataSource(firestore: sl()),
   );
@@ -146,26 +149,16 @@ Future<void> setupDependencies() async {
   sl.registerLazySingleton(() => CreateTaskUsecase(sl()));
   sl.registerLazySingleton(() => GetProjectTasksUsecase(sl()));
   sl.registerLazySingleton(() => UpdateTaskStatusUsecase(sl()));
+  sl.registerLazySingleton(() => DeleteTaskUseCase(sl()));
 
   sl.registerFactory<TaskCubit>(
     () => TaskCubit(
       createTask: sl(),
       getProjectTasks: sl(),
       updateTaskStatus: sl(),
+      deleteTask: sl(),
     ),
   );
-    // Comments & Replies
-
-  sl.registerLazySingleton<CommentRemoteDataSource>(
-    () => CommentRemoteDataSource(firestore: sl()),
-  );
-
-  sl.registerLazySingleton<CommentRepository>(
-    () => CommentRepositoryImpl(
-      remoteDataSource: sl(),
-    ),
-  );
-
   // Comment Use Cases
 
   sl.registerLazySingleton(() => AddComment(sl()));
