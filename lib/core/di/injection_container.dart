@@ -172,7 +172,7 @@ Future<void> setupDependencies() async {
   sl.registerLazySingleton(() => GetComments(sl()));
   sl.registerLazySingleton(() => DeleteComment(sl()));
 
-  sl.registerFactory<CommentCubit>(
+ sl.registerFactory<CommentCubit>(
   () => CommentCubit(
     addComment: sl(),
     getComments: sl(),

@@ -1,63 +1,56 @@
+
 import 'package:equatable/equatable.dart';
 
 import 'package:project_management_app/features/tasks/domain/entities/task_comment.dart';
 import 'package:project_management_app/features/tasks/domain/entities/comment_reply.dart';
 
-abstract class CommentState extends Equatable {
-  const CommentState();
-
-  @override
-  List<Object?> get props => [];
-}
-
-class CommentInitial extends CommentState {
-  const CommentInitial();
-}
-
-class CommentsLoading extends CommentState {
-  const CommentsLoading();
-}
-
-class CommentsLoaded extends CommentState {
+class CommentState extends Equatable {
   final List<TaskComment> comments;
+  final Map<String, List<CommentReply>> repliesByCommentId;
+  final bool isLoading;
+  final bool isSubmitting;
+  final String? errorMessage;
+  final String? successMessage;
 
-  const CommentsLoaded(this.comments);
-
-  @override
-  List<Object?> get props => [comments];
-}
-
-class RepliesLoaded extends CommentState {
-  final String commentId;
-  final List<CommentReply> replies;
-
-  const RepliesLoaded({
-    required this.commentId,
-    required this.replies,
+  const CommentState({
+    this.comments = const [],
+    this.repliesByCommentId = const {},
+    this.isLoading = false,
+    this.isSubmitting = false,
+    this.errorMessage,
+    this.successMessage,
   });
 
+  CommentState copyWith({
+    List<TaskComment>? comments,
+    Map<String, List<CommentReply>>? repliesByCommentId,
+    bool? isLoading,
+    bool? isSubmitting,
+    String? errorMessage,
+    String? successMessage,
+    bool clearError = false,
+    bool clearSuccess = false,
+  }) {
+    return CommentState(
+      comments: comments ?? this.comments,
+      repliesByCommentId:
+          repliesByCommentId ?? this.repliesByCommentId,
+      isLoading: isLoading ?? this.isLoading,
+      isSubmitting: isSubmitting ?? this.isSubmitting,
+      errorMessage:
+          clearError ? null : errorMessage ?? this.errorMessage,
+      successMessage:
+          clearSuccess ? null : successMessage ?? this.successMessage,
+    );
+  }
+
   @override
-  List<Object?> get props => [commentId, replies];
+  List<Object?> get props => [
+        comments,
+        repliesByCommentId,
+        isLoading,
+        isSubmitting,
+        errorMessage,
+        successMessage,
+      ];
 }
-
-class CommentOperationLoading extends CommentState {
-  const CommentOperationLoading();
-}
-
-class CommentOperationSuccess extends CommentState {
-  final String message;
-
-  const CommentOperationSuccess(this.message);
-
-  @override
-  List<Object?> get props => [message];
-}
-
-class CommentError extends CommentState {
-  final String message;
-
-  const CommentError(this.message);
-
-  @override
-  List<Object?> get props => [message];
-} 

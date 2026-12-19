@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/task.dart';
@@ -8,10 +7,12 @@ class TaskCard extends StatelessWidget {
     super.key,
     required this.task,
     required this.onStatusChanged,
+    required this.onTap,
   });
 
   final Task task;
   final ValueChanged<TaskStatus> onStatusChanged;
+  final VoidCallback onTap;
 
   Color _getPriorityColor() {
     switch (task.priority) {
@@ -50,76 +51,93 @@ class TaskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              task.title,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-
-            if (task.description.isNotEmpty) ...[
-              const SizedBox(height: 8),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Text(
-                task.description,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+                task.title,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+
+              if (task.description.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  task.description,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+
+              const SizedBox(height: 12),
+
+              Row(
+                children: [
+                  Icon(
+                    Icons.flag_outlined,
+                    size: 18,
+                    color: _getPriorityColor(),
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    _getPriorityText(),
+                    style: TextStyle(
+                      color: _getPriorityColor(),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const Spacer(),
+                  if (task.dueDate != null)
+                    Text(
+                      '${task.dueDate!.day}/${task.dueDate!.month}/${task.dueDate!.year}',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                ],
+              ),
+
+              const SizedBox(height: 12),
+
+              DropdownButtonFormField<TaskStatus>(
+                initialValue: task.status,
+                decoration: const InputDecoration(
+                  labelText: 'Task Status',
+                  border: OutlineInputBorder(),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                ),
+                items: TaskStatus.values.map((status) {
+                  return DropdownMenuItem<TaskStatus>(
+                    value: status,
+                    child: Text(_getStatusText(status)),
+                  );
+                }).toList(),
+                onChanged: (newStatus) {
+                  if (newStatus != null && newStatus != task.status) {
+                    onStatusChanged(newStatus);
+                  }
+                },
+              ),
+
+              const SizedBox(height: 8),
+
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  'View Details  →',
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
               ),
             ],
-
-            const SizedBox(height: 12),
-
-            Row(
-              children: [
-                Icon(
-                  Icons.flag_outlined,
-                  size: 18,
-                  color: _getPriorityColor(),
-                ),
-                const SizedBox(width: 5),
-                Text(
-                  _getPriorityText(),
-                  style: TextStyle(
-                    color: _getPriorityColor(),
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const Spacer(),
-                if (task.dueDate != null)
-                  Text(
-                    '${task.dueDate!.day}/${task.dueDate!.month}/${task.dueDate!.year}',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-              ],
-            ),
-
-            const SizedBox(height: 12),
-
-            DropdownButtonFormField<TaskStatus>(
-              initialValue: task.status,
-              decoration: const InputDecoration(
-                labelText: 'Task Status',
-                border: OutlineInputBorder(),
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-              ),
-              items: TaskStatus.values.map((status) {
-                return DropdownMenuItem<TaskStatus>(
-                  value: status,
-                  child: Text(_getStatusText(status)),
-                );
-              }).toList(),
-              onChanged: (newStatus) {
-                if (newStatus != null && newStatus != task.status) {
-                  onStatusChanged(newStatus);
-                }
-              },
-            ),
-          ],
+          ),
         ),
       ),
     );

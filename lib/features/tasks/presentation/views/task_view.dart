@@ -11,6 +11,7 @@ import 'package:project_management_app/features/workspace/domain/entities/worksp
 
 import '../manager/cubit/task_cubit.dart';
 import '../manager/cubit/task_state.dart';
+import '../views/task_details_view.dart';
 import '../widgets/create_task_dialog.dart';
 import '../widgets/task_card.dart';
 
@@ -83,6 +84,18 @@ class _TaskContentState extends State<_TaskContent> {
     context.read<TaskCubit>().updateTaskStatus(
       taskId: taskId,
       status: status,
+    );
+  }
+
+  void _openTaskDetails(Task task) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => TaskDetailsView(
+          task: task,
+          project: widget.project,
+          workspace: widget.workspace,
+        ),
+      ),
     );
   }
 
@@ -205,6 +218,7 @@ class _TaskContentState extends State<_TaskContent> {
                   status: newStatus,
                 );
               },
+              onTap: () => _openTaskDetails(task),
             ),
           ),
       ],
