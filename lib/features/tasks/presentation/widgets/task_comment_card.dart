@@ -34,6 +34,17 @@ class _TaskCommentCardState extends State<TaskCommentCard> {
 
   bool _showReplies = false;
   bool _isSending = false;
+  bool _isDeleting = false;
+
+  String? get _currentUserId {
+    final sessionState = sl<AuthSessionCubit>().state;
+
+    if (sessionState is SessionAuthenticated) {
+      return sessionState.user.id;
+    }
+
+    return null;
+  }
 
   void _toggleReplies() {
     setState(() {
@@ -57,13 +68,9 @@ class _TaskCommentCardState extends State<TaskCommentCard> {
 
     final sessionState = sl<AuthSessionCubit>().state;
 
-    if (sessionState is! SessionAuthenticated) {
-      return;
-    }
+    if (sessionState is! SessionAuthenticated) return;
 
-    setState(() {
-      _isSending = true;
-    });
+    setState(() => _isSending = true);
 
     try {
       final reply = CommentReply(
@@ -87,12 +94,108 @@ class _TaskCommentCardState extends State<TaskCommentCard> {
       if (!mounted) return;
 
       _replyController.clear();
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to add reply: $e')),
+      );
     } finally {
       if (mounted) {
-        setState(() {
-          _isSending = false;
-        });
+        setState(() => _isSending = false);
       }
+    }
+  }
+
+  Future<bool> _confirmDelete(String title) async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(title),
+          content: const Text(
+            'Are you sure you want to delete this item?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () =>
+                  Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () =>
+                  Navigator.pop(dialogContext, true),
+              child: const Text(
+                'Delete',
+                style: TextStyle(color: Colors.red),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    return result ?? false;
+  }
+
+  Future<void> _deleteComment() async {
+    if (_isDeleting) return;
+
+    final confirmed = await _confirmDelete('Delete Comment');
+
+    if (!confirmed || !mounted) return;
+
+    final userId = _currentUserId;
+
+    if (userId == null) return;
+
+    setState(() => _isDeleting = true);
+
+    try {
+      await context.read<CommentCubit>().removeComment(
+        workspaceId: widget.workspaceId,
+        projectId: widget.projectId,
+        taskId: widget.taskId,
+        commentId: widget.comment.id,
+        currentUserId: userId,
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to delete comment: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isDeleting = false);
+      }
+    }
+  }
+
+  Future<void> _deleteReply(CommentReply reply) async {
+    final confirmed = await _confirmDelete('Delete Reply');
+
+    if (!confirmed || !mounted) return;
+
+    final userId = _currentUserId;
+
+    if (userId == null) return;
+
+    try {
+      await context.read<CommentCubit>().removeReply(
+        workspaceId: widget.workspaceId,
+        projectId: widget.projectId,
+        taskId: widget.taskId,
+        commentId: widget.comment.id,
+        replyId: reply.id,
+        currentUserId: userId,
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to delete reply: $e')),
+      );
     }
   }
 
@@ -104,6 +207,12 @@ class _TaskCommentCardState extends State<TaskCommentCard> {
 
   @override
   Widget build(BuildContext context) {
+    final currentUserId = _currentUserId;
+
+    final canDeleteComment =
+        currentUserId != null &&
+        currentUserId == widget.comment.userId;
+
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -111,19 +220,47 @@ class _TaskCommentCardState extends State<TaskCommentCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              widget.comment.userName,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    widget.comment.userName,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                if (canDeleteComment)
+                  IconButton(
+                    onPressed:
+                        _isDeleting ? null : _deleteComment,
+                    icon: _isDeleting
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : const Icon(
+                            Icons.delete_outline,
+                            color: Colors.red,
+                          ),
+                  ),
+              ],
             ),
+
             const SizedBox(height: 8),
+
             Text(widget.comment.message),
+
             const SizedBox(height: 8),
+
             Text(
               widget.comment.createdAt?.toLocal().toString() ?? '',
               style: Theme.of(context).textTheme.bodySmall,
             ),
+
             const Divider(),
 
             TextButton.icon(
@@ -140,6 +277,7 @@ class _TaskCommentCardState extends State<TaskCommentCard> {
 
             if (_showReplies) ...[
               _buildReplies(),
+
               const SizedBox(height: 8),
 
               Row(
@@ -196,6 +334,10 @@ class _TaskCommentCardState extends State<TaskCommentCard> {
 
         return Column(
           children: replies.map((CommentReply reply) {
+            final canDeleteReply =
+                _currentUserId == reply.userId ||
+                _currentUserId == widget.comment.userId;
+
             return ListTile(
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 8,
@@ -213,6 +355,16 @@ class _TaskCommentCardState extends State<TaskCommentCard> {
               ),
               subtitle: Text(reply.message),
               dense: true,
+              trailing: canDeleteReply
+                  ? IconButton(
+                      onPressed: () => _deleteReply(reply),
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        color: Colors.red,
+                        size: 20,
+                      ),
+                    )
+                  : null,
             );
           }).toList(),
         );
