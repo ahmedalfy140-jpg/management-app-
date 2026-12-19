@@ -1,10 +1,10 @@
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:project_management_app/features/auth/domain/usecase/login_user.dart';
 import 'package:project_management_app/features/auth/domain/usecase/logout_user.dart';
 import 'package:project_management_app/features/auth/domain/usecase/register_user.dart';
 
 import '../../../domain/entities/app_user.dart';
-
 import 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
@@ -28,6 +28,8 @@ class AuthCubit extends Cubit<AuthState> {
     required String email,
     required String password,
   }) async {
+    if (isClosed) return;
+
     emit(const AuthLoading());
 
     try {
@@ -37,36 +39,55 @@ class AuthCubit extends Cubit<AuthState> {
         password: password,
       );
 
+      if (isClosed) return;
+
       currentUser = user;
       emit(AuthSuccess(user));
     } catch (e) {
+      if (isClosed) return;
       emit(AuthFailure(e.toString()));
     }
   }
 
-  Future<void> login({required String email, required String password}) async {
+  Future<void> login({
+    required String email,
+    required String password,
+  }) async {
+    if (isClosed) return;
+
     emit(const AuthLoading());
 
     try {
-      final user = await _loginUser(email: email, password: password);
+      final user = await _loginUser(
+        email: email,
+        password: password,
+      );
+
+      if (isClosed) return;
 
       currentUser = user;
-      if (!isClosed) emit(AuthSuccess(user));
+      emit(AuthSuccess(user));
     } catch (e) {
-      if (!isClosed) emit(AuthFailure(e.toString()));
+      if (isClosed) return;
+      emit(AuthFailure(e.toString()));
     }
   }
 
   Future<void> logout() async {
+    if (isClosed) return;
+
     emit(const AuthLoading());
 
     try {
       await _logoutUser();
 
+      if (isClosed) return;
+
       currentUser = null;
-      if (!isClosed) emit(const AuthLogoutSuccess());
+      emit(const AuthLogoutSuccess());
     } catch (e) {
-      if (!isClosed) emit(AuthFailure(e.toString()));
+      if (isClosed) return;
+      emit(AuthFailure(e.toString()));
     }
   }
 }

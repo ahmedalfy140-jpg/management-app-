@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -22,9 +21,7 @@ class MyInvitationsView extends StatelessWidget {
         if (authState is! SessionAuthenticated) {
           return Scaffold(
             appBar: AppBar(title: const Text('My Invitations')),
-            body: const Center(
-              child: Text('Please login first.'),
-            ),
+            body: const Center(child: Text('Please login first.')),
           );
         }
 
@@ -38,11 +35,8 @@ class MyInvitationsView extends StatelessWidget {
         );
 
         return BlocProvider(
-          create: (_) => sl<TeamCubit>()
-            ..watchMyInvitations(user.email),
-          child: _InvitationsContent(
-            currentUser: currentUser,
-          ),
+          create: (_) => sl<TeamCubit>()..watchMyInvitations(user.email),
+          child: _InvitationsContent(currentUser: currentUser),
         );
       },
     );
@@ -50,18 +44,14 @@ class MyInvitationsView extends StatelessWidget {
 }
 
 class _InvitationsContent extends StatelessWidget {
-  const _InvitationsContent({
-    required this.currentUser,
-  });
+  const _InvitationsContent({required this.currentUser});
 
   final WorkspaceMember currentUser;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Invitations'),
-      ),
+      appBar: AppBar(title: const Text('My Invitations')),
       body: BlocConsumer<TeamCubit, TeamState>(
         listener: (context, state) {
           if (state is InvitationAccepted) {
@@ -73,37 +63,29 @@ class _InvitationsContent extends StatelessWidget {
           }
 
           if (state is TeamFailure) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message)),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.message)));
           }
         },
         builder: (context, state) {
-          if (state is InvitationsLoading ||
-              state is TeamOperationLoading) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+          if (state is InvitationsLoading || state is TeamOperationLoading) {
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (state is TeamFailure) {
-            return Center(
-              child: Text(state.message),
-            );
+            return Center(child: Text(state.message));
           }
 
           if (state is InvitationsLoaded) {
             if (state.invitations.isEmpty) {
-              return const Center(
-                child: Text('No invitations yet.'),
-              );
+              return const Center(child: Text('No invitations yet.'));
             }
 
             return ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: state.invitations.length,
-              separatorBuilder: (_, __) =>
-                  const SizedBox(height: 12),
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 final invitation = state.invitations[index];
 
@@ -114,22 +96,19 @@ class _InvitationsContent extends StatelessWidget {
                       child: Icon(Icons.group_outlined),
                     ),
                     title: Text(invitation.workspaceName),
-                    subtitle: Text(
-                      'Invited by: ${invitation.invitedBy}',
-                    ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        ElevatedButton(
-                          onPressed: () {
-                            context.read<TeamCubit>().acceptInvitation(
-                                  invitation: invitation,
-                                  currentUser: currentUser,
-                                );
-                          },
-                          child: const Text('Accept'),
-                        ),
-                      ],
+                    subtitle: Text('Invited by: ${invitation.invitedBy}'),
+                    trailing: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: const Size(0, 40),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                      ),
+                      onPressed: () {
+                        context.read<TeamCubit>().acceptInvitation(
+                          invitation: invitation,
+                          currentUser: currentUser,
+                        );
+                      },
+                      child: const Text('Accept'),
                     ),
                   ),
                 );
@@ -137,9 +116,7 @@ class _InvitationsContent extends StatelessWidget {
             );
           }
 
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+          return const Center(child: CircularProgressIndicator());
         },
       ),
     );
