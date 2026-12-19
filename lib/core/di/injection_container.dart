@@ -9,13 +9,18 @@ import 'package:project_management_app/features/projects/domain/repo/project_rep
 import 'package:project_management_app/features/projects/domain/usecase/create_project_usecase.dart';
 import 'package:project_management_app/features/projects/domain/usecase/get_workspace_projects_usecase.dart';
 import 'package:project_management_app/features/projects/presentation/manager/cubit/project_cubit.dart';
+import 'package:project_management_app/features/tasks/data/data/comment_remote_data_source.dart';
 
 import 'package:project_management_app/features/tasks/data/data/task_remote_data_source.dart';
+import 'package:project_management_app/features/tasks/data/repositories/comment_repository_impl.dart';
 import 'package:project_management_app/features/tasks/data/repositories/task_repository_impl.dart';
+import 'package:project_management_app/features/tasks/domain/repositories/comment_repository.dart';
 import 'package:project_management_app/features/tasks/domain/repositories/task_repository.dart';
+import 'package:project_management_app/features/tasks/domain/usecases/comment_usecases.dart';
 import 'package:project_management_app/features/tasks/domain/usecases/create_task_usecase.dart';
 import 'package:project_management_app/features/tasks/domain/usecases/get_project_tasks_usecase.dart';
 import 'package:project_management_app/features/tasks/domain/usecases/update_task_status_usecase.dart';
+import 'package:project_management_app/features/tasks/presentation/manager/cubit/comment_cubit.dart';
 import 'package:project_management_app/features/tasks/presentation/manager/cubit/task_cubit.dart';
 
 import 'package:project_management_app/features/team/data/datasources/team_remote_data_source.dart';
@@ -149,7 +154,43 @@ Future<void> setupDependencies() async {
       updateTaskStatus: sl(),
     ),
   );
+    // Comments & Replies
 
+  sl.registerLazySingleton<CommentRemoteDataSource>(
+    () => CommentRemoteDataSource(firestore: sl()),
+  );
+
+  sl.registerLazySingleton<CommentRepository>(
+    () => CommentRepositoryImpl(
+      remoteDataSource: sl(),
+    ),
+  );
+
+  // Comment Use Cases
+
+  sl.registerLazySingleton(() => AddComment(sl()));
+  sl.registerLazySingleton(() => GetComments(sl()));
+  sl.registerLazySingleton(() => DeleteComment(sl()));
+
+  sl.registerFactory<CommentCubit>(
+  () => CommentCubit(
+    addComment: sl(),
+    getComments: sl(),
+    deleteComment: sl(),
+    addCommentReply: sl(),
+    getCommentReplies: sl(),
+    deleteCommentReply: sl(),
+  ),
+);
+
+  // Reply Use Cases
+
+  sl.registerLazySingleton(() => AddCommentReply(sl()));
+  sl.registerLazySingleton(() => GetCommentReplies(sl()));
+  sl.registerLazySingleton(() => DeleteCommentReply(sl()));
+
+
+ 
   // Team
 
   sl.registerLazySingleton<TeamRemoteDataSource>(
