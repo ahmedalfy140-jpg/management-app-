@@ -51,9 +51,9 @@ class AuthCubit extends Cubit<AuthState> {
       final user = await _loginUser(email: email, password: password);
 
       currentUser = user;
-      emit(AuthSuccess(user));
+      if (!isClosed) emit(AuthSuccess(user));
     } catch (e) {
-      emit(AuthFailure(e.toString()));
+      if (!isClosed) emit(AuthFailure(e.toString()));
     }
   }
 
@@ -64,9 +64,9 @@ class AuthCubit extends Cubit<AuthState> {
       await _logoutUser();
 
       currentUser = null;
-      emit(const AuthLogoutSuccess());
+      if (!isClosed) emit(const AuthLogoutSuccess());
     } catch (e) {
-      emit(AuthFailure(e.toString()));
+      if (!isClosed) emit(AuthFailure(e.toString()));
     }
   }
 }

@@ -17,6 +17,7 @@ class MyInvitationsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<AuthSessionCubit, AuthSessionState>(
+      bloc: sl<AuthSessionCubit>(),
       builder: (context, authState) {
         if (authState is! SessionAuthenticated) {
           return Scaffold(
@@ -116,14 +117,19 @@ class _InvitationsContent extends StatelessWidget {
                     subtitle: Text(
                       'Invited by: ${invitation.invitedBy}',
                     ),
-                    trailing: ElevatedButton(
-                      onPressed: () {
-                        context.read<TeamCubit>().acceptInvitation(
-                              invitation: invitation,
-                              currentUser: currentUser,
-                            );
-                      },
-                      child: const Text('Accept'),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ElevatedButton(
+                          onPressed: () {
+                            context.read<TeamCubit>().acceptInvitation(
+                                  invitation: invitation,
+                                  currentUser: currentUser,
+                                );
+                          },
+                          child: const Text('Accept'),
+                        ),
+                      ],
                     ),
                   ),
                 );

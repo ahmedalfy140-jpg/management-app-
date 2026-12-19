@@ -122,16 +122,14 @@ class _WorkspacesContentState extends State<_WorkspacesContent> {
                     );
                   },
 
-                   onTeamTap: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => TeamMembersView(
-          workspace: workspace,
-        ),
-      ),
-    );
-  },
+                  onTeamTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => TeamMembersView(workspace: workspace),
+                      ),
+                    );
+                  },
                 );
               },
             );
