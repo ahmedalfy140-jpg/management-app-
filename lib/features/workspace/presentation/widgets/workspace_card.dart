@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:project_management_app/features/workspace/domain/entities/workspace_entity.dart';
 
@@ -8,11 +7,13 @@ class WorkspaceCard extends StatelessWidget {
     required this.workspace,
     required this.onTap,
     this.onTeamTap,
+     this.onDelete,
   });
 
   final WorkspaceEntity workspace;
   final VoidCallback onTap;
   final VoidCallback? onTeamTap;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -29,9 +30,7 @@ class WorkspaceCard extends StatelessWidget {
         leading: CircleAvatar(
           backgroundColor: const Color(0xFFDBEAFE),
           child: Text(
-            workspace.name.isNotEmpty
-                ? workspace.name[0].toUpperCase()
-                : '?',
+            workspace.name.isNotEmpty ? workspace.name[0].toUpperCase() : '?',
             style: const TextStyle(
               color: Color(0xFF1D4ED8),
               fontWeight: FontWeight.bold,
@@ -49,6 +48,12 @@ class WorkspaceCard extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (onDelete != null)
+              IconButton(
+                onPressed: onDelete,
+                icon: Icon(Icons.delete_outline, color: Colors.red),
+                tooltip: 'Delete Workspace',
+              ),
             IconButton(
               tooltip: 'Team Members',
               onPressed: onTeamTap,

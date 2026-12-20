@@ -7,4 +7,6 @@ abstract class WorkspaceRepository {
   });
 
   Stream<List<WorkspaceEntity>> getUserWorkspaces(String userId);
+
+  Future<void> deleteWorkspace({required String workspaceId});
 }
