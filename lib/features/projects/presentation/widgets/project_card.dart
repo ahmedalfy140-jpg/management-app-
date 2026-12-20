@@ -1,18 +1,17 @@
-
 import 'package:flutter/material.dart';
 import 'package:project_management_app/features/projects/domain/entities/projects_intities.dart';
-
 
 class ProjectCard extends StatelessWidget {
   const ProjectCard({
     super.key,
     required this.project,
-    this.onTap, required this.onDelete,
+    this.onTap,
+    this.onDelete,
   });
 
   final Project project;
   final VoidCallback? onTap;
-  final VoidCallback onDelete;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +46,15 @@ class ProjectCard extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            IconButton(onPressed:onDelete, icon: Icon(Icons.delete_outline,color: Colors.red,),tooltip: 'Delete Project',),
+            if (onDelete != null)
+              IconButton(
+                onPressed: onDelete,
+                icon: const Icon(
+                  Icons.delete_outline,
+                  color: Colors.red,
+                ),
+                tooltip: 'Delete Project',
+              ),
             const Icon(Icons.arrow_forward_ios, size: 16),
           ],
         ),
