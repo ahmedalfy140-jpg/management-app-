@@ -6,6 +6,7 @@ import 'package:project_management_app/features/projects/data/data/project_remot
 import 'package:project_management_app/features/projects/data/repositories_impl/project_repository_impl.dart';
 import 'package:project_management_app/features/projects/domain/repo/project_repository.dart';
 import 'package:project_management_app/features/projects/domain/usecase/create_project_usecase.dart';
+import 'package:project_management_app/features/projects/domain/usecase/delete_project_usecase.dart';
 import 'package:project_management_app/features/projects/domain/usecase/get_workspace_projects_usecase.dart';
 import 'package:project_management_app/features/projects/presentation/manager/cubit/project_cubit.dart';
 import 'package:project_management_app/features/tasks/data/data/comment_remote_data_source.dart';
@@ -17,6 +18,7 @@ import 'package:project_management_app/features/tasks/domain/repositories/commen
 import 'package:project_management_app/features/tasks/domain/repositories/task_repository.dart';
 import 'package:project_management_app/features/tasks/domain/usecases/comment_usecases.dart';
 import 'package:project_management_app/features/tasks/domain/usecases/create_task_usecase.dart';
+import 'package:project_management_app/features/tasks/domain/usecases/delete_task_usecase.dart';
 import 'package:project_management_app/features/tasks/domain/usecases/get_project_tasks_usecase.dart';
 import 'package:project_management_app/features/tasks/domain/usecases/update_task_status_usecase.dart';
 import 'package:project_management_app/features/tasks/presentation/manager/cubit/comment_cubit.dart';
@@ -124,11 +126,12 @@ Future<void> setupDependencies() async {
 
   sl.registerLazySingleton(() => CreateProjectUsecase(sl()));
   sl.registerLazySingleton(() => GetWorkspaceProjectsUsecase(sl()));
+  sl.registerLazySingleton(()=> DeleteProjectUsecase(sl()));
 
   sl.registerFactory<ProjectCubit>(
     () => ProjectCubit(
       createProject: sl(),
-      getWorkspaceProjects: sl(),
+      getWorkspaceProjects: sl(), deleteProject: sl(),
     ),
   );
 
@@ -145,12 +148,15 @@ Future<void> setupDependencies() async {
   sl.registerLazySingleton(() => CreateTaskUsecase(sl()));
   sl.registerLazySingleton(() => GetProjectTasksUsecase(sl()));
   sl.registerLazySingleton(() => UpdateTaskStatusUsecase(sl()));
+  sl.registerLazySingleton<DeleteTaskUseCase>(
+  () => DeleteTaskUseCase(sl()),
+);
 
   sl.registerFactory<TaskCubit>(
     () => TaskCubit(
       createTask: sl(),
       getProjectTasks: sl(),
-      updateTaskStatus: sl(),
+      updateTaskStatus: sl(), deleteTask: sl(),
     ),
   );
     // Comments & Replies

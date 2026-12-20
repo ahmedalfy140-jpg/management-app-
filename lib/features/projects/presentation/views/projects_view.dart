@@ -56,6 +56,40 @@ class _ProjectsContentState extends State<_ProjectsContent> {
       ownerId: sessionState.user.id,
     );
   }
+  Future<void> _confirmDeleteProject(Project project) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) {
+      return AlertDialog(
+        title: const Text('Delete Project'),
+        content: Text(
+          'Are you sure you want to delete "${project.name}"?\n\n'
+          'All tasks, comments and replies inside this project '
+          'will also be deleted.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text(
+              'Delete',
+              style: TextStyle(color: Colors.red),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
+  if (!mounted || confirmed != true) return;
+
+  await context.read<ProjectCubit>().deleteProject(
+    projectId: project.id,
+  );
+}
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +156,7 @@ class _ProjectsContentState extends State<_ProjectsContent> {
                         ),
                       ),
                     );
-                  },
+                  }, onDelete: () => _confirmDeleteProject(project),
                 );
               },
             );

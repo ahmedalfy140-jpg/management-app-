@@ -127,7 +127,7 @@ class _TaskContentState extends State<_TaskContent> {
         },
         builder: (context, state) {
           if (state is TasksLoading ||
-              state is TaskInitial 
+              state is TaskInitial || state is TaskOperationLoading
               ) {
             return const Center(
               child: CircularProgressIndicator(),

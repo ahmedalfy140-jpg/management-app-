@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:project_management_app/features/projects/domain/entities/projects_intities.dart';
 import 'package:project_management_app/features/projects/domain/usecase/create_project_usecase.dart';
+import 'package:project_management_app/features/projects/domain/usecase/delete_project_usecase.dart';
 import 'package:project_management_app/features/projects/domain/usecase/get_workspace_projects_usecase.dart';
 
 import 'project_state.dart';
@@ -12,12 +13,15 @@ class ProjectCubit extends Cubit<ProjectState> {
   ProjectCubit({
     required CreateProjectUsecase createProject,
     required GetWorkspaceProjectsUsecase getWorkspaceProjects,
+    required DeleteProjectUsecase deleteProject,
   })  : _createProject = createProject,
         _getWorkspaceProjects = getWorkspaceProjects,
+        _deleteProjectUsecase =deleteProject,
         super(const ProjectInitial());
 
   final CreateProjectUsecase _createProject;
   final GetWorkspaceProjectsUsecase _getWorkspaceProjects;
+  final DeleteProjectUsecase _deleteProjectUsecase; 
 
   StreamSubscription<List<Project>>? _projectsSubscription;
 
@@ -65,5 +69,16 @@ class ProjectCubit extends Cubit<ProjectState> {
   Future<void> close() async {
     await _projectsSubscription?.cancel();
     return super.close();
+  }
+
+  Future<void> deleteProject ({ required String projectId})async{
+    try {
+      emit(ProjectOperationLoading());
+      
+      await _deleteProjectUsecase(projectId:projectId );
+    }  catch (error) {
+      emit(ProjectFailure(error.toString()));
+    }
+
   }
 }

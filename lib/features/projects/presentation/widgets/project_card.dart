@@ -7,11 +7,12 @@ class ProjectCard extends StatelessWidget {
   const ProjectCard({
     super.key,
     required this.project,
-    this.onTap,
+    this.onTap, required this.onDelete,
   });
 
   final Project project;
   final VoidCallback? onTap;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +44,13 @@ class ProjectCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
         ),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(onPressed:onDelete, icon: Icon(Icons.delete_outline,color: Colors.red,),tooltip: 'Delete Project',),
+            const Icon(Icons.arrow_forward_ios, size: 16),
+          ],
+        ),
       ),
     );
   }

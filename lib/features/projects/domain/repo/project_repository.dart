@@ -14,4 +14,7 @@ abstract class ProjectRepository {
   Stream<List<Project>> getWorkspaceProjects(
     String workspaceId,
   );
+  Future<void> deleteProject({required String projectId}
+    
+  );
 }
