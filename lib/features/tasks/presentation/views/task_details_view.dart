@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -10,8 +9,6 @@ import 'package:project_management_app/features/tasks/domain/entities/task.dart'
 import 'package:project_management_app/features/tasks/domain/entities/task_comment.dart';
 import 'package:project_management_app/features/tasks/presentation/manager/cubit/comment_cubit.dart';
 import 'package:project_management_app/features/tasks/presentation/manager/cubit/comment_state.dart';
-import 'package:project_management_app/features/tasks/presentation/manager/cubit/task_cubit.dart';
-import 'package:project_management_app/features/tasks/presentation/manager/cubit/task_state.dart';
 import 'package:project_management_app/features/tasks/presentation/widgets/task_comment_card.dart';
 import 'package:project_management_app/features/workspace/domain/entities/workspace_entity.dart';
 
@@ -29,20 +26,13 @@ class TaskDetailsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (_) => sl<CommentCubit>()
-            ..watchComments(
-              workspaceId: workspace.id,
-              projectId: project.id,
-              taskId: task.id,
-            ),
+    return BlocProvider(
+      create: (_) => sl<CommentCubit>()
+        ..watchComments(
+          workspaceId: workspace.id,
+          projectId: project.id,
+          taskId: task.id,
         ),
-        BlocProvider(
-          create: (_) => sl<TaskCubit>(),
-        ),
-      ],
       child: _TaskDetailsContent(
         task: task,
         project: project,
@@ -71,65 +61,6 @@ class _TaskDetailsContentState extends State<_TaskDetailsContent> {
   final TextEditingController _commentController =
       TextEditingController();
 
-  String? get _currentUserId {
-    final sessionState = sl<AuthSessionCubit>().state;
-
-    if (sessionState is SessionAuthenticated) {
-      return sessionState.user.id;
-    }
-
-    return null;
-  }
-
-  bool get _canDeleteTask =>
-      _currentUserId != null &&
-      _currentUserId == widget.task.createdBy;
-
-  Future<void> _deleteTask() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete Task'),
-        content: const Text(
-          'Are you sure you want to delete this task? '
-          'All its comments and replies will also be deleted.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: TextButton.styleFrom(
-              foregroundColor: Colors.red,
-            ),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !mounted) return;
-
-    await context.read<TaskCubit>().deleteTask(
-      taskId: widget.task.id,
-    );
-
-    if (!mounted) return;
-
-    final state = context.read<TaskCubit>().state;
-
-    if (state is TaskFailure) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(state.message)),
-      );
-      return;
-    }
-
-    Navigator.of(context).pop();
-  }
-
   Future<void> _addComment() async {
     final message = _commentController.text.trim();
 
@@ -150,11 +81,11 @@ class _TaskDetailsContentState extends State<_TaskDetailsContent> {
     );
 
     await context.read<CommentCubit>().createComment(
-      workspaceId: widget.workspace.id,
-      projectId: widget.project.id,
-      taskId: widget.task.id,
-      comment: comment,
-    );
+          workspaceId: widget.workspace.id,
+          projectId: widget.project.id,
+          taskId: widget.task.id,
+          comment: comment,
+        );
 
     if (!mounted) return;
 
@@ -174,31 +105,6 @@ class _TaskDetailsContentState extends State<_TaskDetailsContent> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Task Details'),
-        actions: [
-          if (_canDeleteTask)
-            BlocBuilder<TaskCubit, TaskState>(
-              builder: (context, state) {
-                final isDeleting = state is TaskOperationLoading;
-
-                return IconButton(
-                  tooltip: 'Delete Task',
-                  onPressed: isDeleting ? null : _deleteTask,
-                  icon: isDeleting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                          ),
-                        )
-                      : const Icon(
-                          Icons.delete_outline,
-                          color: Colors.red,
-                        ),
-                );
-              },
-            ),
-        ],
       ),
       body: Column(
         children: [
@@ -213,25 +119,32 @@ class _TaskDetailsContentState extends State<_TaskDetailsContent> {
                     style: Theme.of(context)
                         .textTheme
                         .headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.bold),
+                        ?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                   ),
                   const SizedBox(height: 12),
+
                   Text(
                     widget.task.description.isEmpty
                         ? 'No description provided.'
                         : widget.task.description,
                   ),
+
                   const SizedBox(height: 24),
                   const Divider(),
+
                   _buildInfo('Status', widget.task.status.name),
                   _buildInfo('Priority', widget.task.priority.name),
                   _buildInfo('Project', widget.project.name),
                   _buildInfo('Workspace', widget.workspace.name),
                   _buildInfo('Created By', widget.task.createdBy),
+
                   _buildInfo(
                     'Assignee',
                     widget.task.assigneeId ?? 'Not assigned',
                   ),
+
                   _buildInfo(
                     'Due Date',
                     widget.task.dueDate == null
@@ -241,21 +154,28 @@ class _TaskDetailsContentState extends State<_TaskDetailsContent> {
                             .toString()
                             .split(' ')[0],
                   ),
+
                   const SizedBox(height: 24),
                   const Divider(),
+
                   Text(
                     'Comments',
                     style: Theme.of(context)
                         .textTheme
                         .titleLarge
-                        ?.copyWith(fontWeight: FontWeight.bold),
+                        ?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                   ),
+
                   const SizedBox(height: 12),
+
                   _buildComments(),
                 ],
               ),
             ),
           ),
+
           _buildCommentInput(),
         ],
       ),
@@ -272,7 +192,9 @@ class _TaskDetailsContentState extends State<_TaskDetailsContent> {
             width: 110,
             child: Text(
               title,
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           Expanded(child: Text(value)),
@@ -286,7 +208,9 @@ class _TaskDetailsContentState extends State<_TaskDetailsContent> {
       listener: (context, state) {
         if (state.errorMessage != null) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.errorMessage!)),
+            SnackBar(
+              content: Text(state.errorMessage!),
+            ),
           );
         }
       },
@@ -300,7 +224,9 @@ class _TaskDetailsContentState extends State<_TaskDetailsContent> {
         if (state.comments.isEmpty) {
           return const Padding(
             padding: EdgeInsets.symmetric(vertical: 20),
-            child: Center(child: Text('No comments yet')),
+            child: Center(
+              child: Text('No comments yet'),
+            ),
           );
         }
 

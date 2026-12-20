@@ -87,6 +87,10 @@ class _TaskContentState extends State<_TaskContent> {
     );
   }
 
+  void _deleteTask (String taskId){
+    context.read<TaskCubit>().deleteTask(taskId: taskId);
+  }
+
   void _openTaskDetails(Task task) {
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -123,8 +127,8 @@ class _TaskContentState extends State<_TaskContent> {
         },
         builder: (context, state) {
           if (state is TasksLoading ||
-              state is TaskInitial ||
-              state is TaskOperationLoading) {
+              state is TaskInitial 
+              ) {
             return const Center(
               child: CircularProgressIndicator(),
             );
@@ -218,7 +222,7 @@ class _TaskContentState extends State<_TaskContent> {
                   status: newStatus,
                 );
               },
-              onTap: () => _openTaskDetails(task),
+              onTap: () => _openTaskDetails(task), onDelete: ()=>_deleteTask(task.id),
             ),
           ),
       ],

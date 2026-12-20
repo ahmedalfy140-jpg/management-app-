@@ -8,11 +8,13 @@ class TaskCard extends StatelessWidget {
     required this.task,
     required this.onStatusChanged,
     required this.onTap,
+    required this.onDelete,
   });
 
   final Task task;
   final ValueChanged<TaskStatus> onStatusChanged;
   final VoidCallback onTap;
+  final VoidCallback onDelete;
 
   Color _getPriorityColor() {
     switch (task.priority) {
@@ -47,6 +49,32 @@ class TaskCard extends StatelessWidget {
     }
   }
 
+  Future<void> _confirmDelete(BuildContext context) async {
+    final confirmd = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Delete Task'),
+          content: Text('Are you sure you want to delete "${task.title}"?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              style: TextButton.styleFrom(foregroundColor: Colors.red),
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmd == true) {
+      onDelete();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -59,9 +87,20 @@ class TaskCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                task.title,
-                style: Theme.of(context).textTheme.titleMedium,
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      task.title,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => _confirmDelete(context),
+                    icon: Icon(Icons.delete_outline, color: Colors.red),
+                    tooltip: 'Delete Task',
+                  ),
+                ],
               ),
 
               if (task.description.isNotEmpty) ...[
@@ -131,9 +170,9 @@ class TaskCard extends StatelessWidget {
                 child: Text(
                   'View Details  →',
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
