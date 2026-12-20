@@ -1,5 +1,7 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'package:project_management_app/core/di/injection_container.dart';
 import 'package:project_management_app/features/auth/presentation/manager/cubit/auth_session_cubit.dart';
 import 'package:project_management_app/features/auth/presentation/manager/cubit/auth_session_state.dart';
@@ -30,6 +32,8 @@ class _WorkspacesContent extends StatefulWidget {
 }
 
 class _WorkspacesContentState extends State<_WorkspacesContent> {
+  final Set<String> _deletingWorkspaceIds = {};
+
   @override
   void initState() {
     super.initState();
@@ -37,7 +41,9 @@ class _WorkspacesContentState extends State<_WorkspacesContent> {
     final sessionState = sl<AuthSessionCubit>().state;
 
     if (sessionState is SessionAuthenticated) {
-      context.read<WorkspaceCubit>().watchWorkspaces(sessionState.user.id);
+      context.read<WorkspaceCubit>().watchWorkspaces(
+        sessionState.user.id,
+      );
     }
   }
 
@@ -59,10 +65,65 @@ class _WorkspacesContentState extends State<_WorkspacesContent> {
     );
   }
 
+  Future<void> _confirmDeleteWorkspace({
+    required String workspaceId,
+    required String workspaceName,
+  }) async {
+    if (_deletingWorkspaceIds.contains(workspaceId)) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Delete Workspace?'),
+          content: Text(
+            'Are you sure you want to delete "$workspaceName"?\n\n'
+            'All projects, tasks, comments, replies, members, '
+            'and invitations inside this workspace will be deleted.\n\n'
+            'This action cannot be undone.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.red,
+              ),
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (!mounted || confirmed != true) return;
+
+    setState(() {
+      _deletingWorkspaceIds.add(workspaceId);
+    });
+
+    try {
+      await context.read<WorkspaceCubit>().deleteWorkspace(
+        workspaceId: workspaceId,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _deletingWorkspaceIds.remove(workspaceId);
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('My Workspaces')),
+      appBar: AppBar(
+        title: const Text('My Workspaces'),
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showCreateWorkspaceDialog,
         icon: const Icon(Icons.add),
@@ -71,14 +132,16 @@ class _WorkspacesContentState extends State<_WorkspacesContent> {
       body: BlocConsumer<WorkspaceCubit, WorkspaceState>(
         listener: (context, state) {
           if (state is WorkspaceFailure) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(state.message)));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.message)),
+            );
           }
 
           if (state is WorkspaceCreated) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Workspace created successfully!')),
+              const SnackBar(
+                content: Text('Workspace created successfully!'),
+              ),
             );
           }
         },
@@ -86,7 +149,9 @@ class _WorkspacesContentState extends State<_WorkspacesContent> {
           if (state is WorkspaceLoading ||
               state is WorkspaceInitial ||
               state is WorkspaceOperationLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
           }
 
           if (state is WorkspaceFailure) {
@@ -103,6 +168,8 @@ class _WorkspacesContentState extends State<_WorkspacesContent> {
               );
             }
 
+            final sessionState = sl<AuthSessionCubit>().state;
+
             return ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: state.workspaces.length,
@@ -110,33 +177,48 @@ class _WorkspacesContentState extends State<_WorkspacesContent> {
               itemBuilder: (context, index) {
                 final workspace = state.workspaces[index];
 
+                final canDelete =
+                    sessionState is SessionAuthenticated &&
+                    sessionState.user.id == workspace.ownerId;
+
                 return WorkspaceCard(
                   workspace: workspace,
+                  isDeleting: _deletingWorkspaceIds.contains(workspace.id),
                   onTap: () {
-                    // We'll navigate to workspace details later.
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => ProjectsView(workspace: workspace),
+                        builder: (_) => ProjectsView(
+                          workspace: workspace,
+                        ),
                       ),
                     );
                   },
-
                   onTeamTap: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => TeamMembersView(workspace: workspace),
+                        builder: (_) => TeamMembersView(
+                          workspace: workspace,
+                        ),
                       ),
                     );
                   },
+                  onDelete: canDelete
+                      ? () => _confirmDeleteWorkspace(
+                            workspaceId: workspace.id,
+                            workspaceName: workspace.name,
+                          )
+                      : null,
                 );
               },
             );
           }
 
           if (state is WorkspaceCreated) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
           }
 
           return const SizedBox.shrink();

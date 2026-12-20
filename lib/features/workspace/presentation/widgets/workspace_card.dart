@@ -7,13 +7,15 @@ class WorkspaceCard extends StatelessWidget {
     required this.workspace,
     required this.onTap,
     this.onTeamTap,
-     this.onDelete,
+    this.onDelete,
+    this.isDeleting = false,
   });
 
   final WorkspaceEntity workspace;
   final VoidCallback onTap;
   final VoidCallback? onTeamTap;
   final VoidCallback? onDelete;
+  final bool isDeleting;
 
   @override
   Widget build(BuildContext context) {
@@ -49,11 +51,27 @@ class WorkspaceCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (onDelete != null)
-              IconButton(
-                onPressed: onDelete,
-                icon: Icon(Icons.delete_outline, color: Colors.red),
-                tooltip: 'Delete Workspace',
-              ),
+              isDeleting
+                  ? Padding(
+                      padding: const EdgeInsets.all(20),
+
+                      child: SizedBox(
+                          width: 48,
+                            height: 48,
+                        child: Center(
+                          child: SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(strokeWidth: 2.5,),
+                          ),
+                        ),
+                      ),
+                    )
+                  : IconButton(
+                      onPressed: onDelete,
+                      icon: Icon(Icons.delete_outline, color: Colors.red),
+                      tooltip: 'Delete Workspace',
+                    ),
             IconButton(
               tooltip: 'Team Members',
               onPressed: onTeamTap,

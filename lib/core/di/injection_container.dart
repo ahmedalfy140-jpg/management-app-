@@ -33,6 +33,7 @@ import 'package:project_management_app/features/team/domain/usecase/get_my_invit
 import 'package:project_management_app/features/team/domain/usecase/accept_workspace_invitation_usecase.dart';
 import 'package:project_management_app/features/team/domain/usecase/add_workspace_member_usecase.dart';
 import 'package:project_management_app/features/team/presentation/manager/cubit/team_cubit.dart';
+import 'package:project_management_app/features/workspace/domain/usecases/delete_workspace_usecase.dart';
 
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
@@ -94,25 +95,28 @@ Future<void> setupDependencies() async {
     () => AuthSessionCubit(repository: sl()),
   );
 
-  // Workspace
+ 
+// Workspace
 
-  sl.registerLazySingleton<WorkspaceRemoteDataSource>(
-    () => WorkspaceRemoteDataSource(firestore: sl()),
-  );
+sl.registerLazySingleton<WorkspaceRemoteDataSource>(
+  () => WorkspaceRemoteDataSource(firestore: sl()),
+);
 
-  sl.registerLazySingleton<WorkspaceRepository>(
-    () => WorkspaceRepositoryImpl(remoteDataSource: sl()),
-  );
+sl.registerLazySingleton<WorkspaceRepository>(
+  () => WorkspaceRepositoryImpl(remoteDataSource: sl()),
+);
 
-  sl.registerLazySingleton(() => CreateWorkspaceUsecase(sl()));
-  sl.registerLazySingleton(() => GetUserWorkspacesUsecase(sl()));
+sl.registerLazySingleton(() => CreateWorkspaceUsecase(sl()));
+sl.registerLazySingleton(() => GetUserWorkspacesUsecase(sl()));
+sl.registerLazySingleton(() => DeleteWorkspaceUsecase(sl()));
 
-  sl.registerFactory<WorkspaceCubit>(
-    () => WorkspaceCubit(
-      createWorkspace: sl(),
-      getUserWorkspaces: sl(),
-    ),
-  );
+sl.registerFactory<WorkspaceCubit>(
+  () => WorkspaceCubit(
+    createWorkspace: sl(),
+    getUserWorkspaces: sl(),
+    deleteWorkspace: sl(),
+  ),
+);
 
   // Projects
 
