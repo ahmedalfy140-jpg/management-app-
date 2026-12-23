@@ -1,6 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
+import 'package:project_management_app/features/dashboard/data/datasource/dashboard_remote_data_source.dart';
+import 'package:project_management_app/features/dashboard/data/datasource/repositories/dashboard_repository_impl.dart';
+import 'package:project_management_app/features/dashboard/domain/repositories/dashboard_repository.dart';
+import 'package:project_management_app/features/dashboard/domain/usecases/get_dashboard_stats_usecase.dart';
+import 'package:project_management_app/features/dashboard/presentation/manager/cubit/dashboard_cubit.dart';
 
 import 'package:project_management_app/features/projects/data/data/project_remote_data_source.dart';
 import 'package:project_management_app/features/projects/data/repositories_impl/project_repository_impl.dart';
@@ -226,5 +231,22 @@ sl.registerFactory<WorkspaceCubit>(
     getMyInvitations: sl(),
     acceptWorkspaceInvitation: sl(),
   ),
+);
+// Dashboard
+
+sl.registerLazySingleton<DashboardRemoteDataSource>(
+  () => DashboardRemoteDataSource(firestore: sl()),
+);
+
+sl.registerLazySingleton<DashboardRepository>(
+  () => DashboardRepositoryImpl(remoteDataSource: sl()),
+);
+
+sl.registerLazySingleton(
+  () => GetDashboardStatsUsecase(sl()),
+);
+
+sl.registerFactory<DashboardCubit>(
+  () => DashboardCubit(getDashboardStats: sl()),
 );
 }
