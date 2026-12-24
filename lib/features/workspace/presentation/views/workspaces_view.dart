@@ -22,9 +22,13 @@ class WorkspacesView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (embedded) {
+      return const _WorkspacesContent(embedded: true);
+    }
+
     return BlocProvider(
       create: (_) => sl<WorkspaceCubit>(),
-      child: _WorkspacesContent(embedded: embedded),
+      child: const _WorkspacesContent(embedded: false),
     );
   }
 }
@@ -258,24 +262,14 @@ class _WorkspacesContentState extends State<_WorkspacesContent> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'My Workspaces',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                ElevatedButton.icon(
-                  onPressed: _showCreateWorkspaceDialog,
-                  icon: const Icon(Icons.add),
-                  label: const Text('New Workspace'),
-                ),
-              ],
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              'My Workspaces',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           content,

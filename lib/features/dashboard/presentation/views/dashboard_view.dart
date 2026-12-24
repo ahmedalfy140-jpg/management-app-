@@ -6,6 +6,8 @@ import '../../../../core/di/injection_container.dart';
 import '../../../auth/domain/usecase/logout_user.dart';
 import '../../../auth/presentation/manager/cubit/auth_session_cubit.dart';
 import '../../../auth/presentation/manager/cubit/auth_session_state.dart';
+import '../../../workspace/presentation/manager/cubit/workspace_cubit.dart';
+import '../../../workspace/presentation/widgets/create_workspace_dialog.dart';
 import '../../../workspace/presentation/views/workspaces_view.dart';
 import '../../../team/presentation/views/my_invitations_view.dart';
 import '../manager/cubit/dashboard_cubit.dart';
@@ -28,9 +30,16 @@ class DashboardView extends StatelessWidget {
 
     final user = sessionState.user;
 
-    return BlocProvider(
-      create: (_) => sl<DashboardCubit>()
-        ..loadDashboard(userId: user.id),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => sl<DashboardCubit>()
+            ..loadDashboard(userId: user.id),
+        ),
+        BlocProvider(
+          create: (_) => sl<WorkspaceCubit>(),
+        ),
+      ],
       child: _DashboardContent(
         userName: user.name,
         userId: user.id,
@@ -39,7 +48,7 @@ class DashboardView extends StatelessWidget {
   }
 }
 
-class _DashboardContent extends StatelessWidget {
+class _DashboardContent extends StatefulWidget {
   const _DashboardContent({
     required this.userName,
     required this.userId,
@@ -47,6 +56,26 @@ class _DashboardContent extends StatelessWidget {
 
   final String userName;
   final String userId;
+
+  @override
+  State<_DashboardContent> createState() =>
+      _DashboardContentState();
+}
+
+class _DashboardContentState extends State<_DashboardContent> {
+  Future<void> _showCreateWorkspaceDialog() async {
+    final name = await showDialog<String>(
+      context: context,
+      builder: (_) => const CreateWorkspaceDialog(),
+    );
+
+    if (!mounted || name == null) return;
+
+    await context.read<WorkspaceCubit>().create(
+          name: name,
+          ownerId: widget.userId,
+        );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +87,7 @@ class _DashboardContent extends StatelessWidget {
             tooltip: 'Refresh Dashboard',
             onPressed: () {
               context.read<DashboardCubit>().loadDashboard(
-                    userId: userId,
+                    userId: widget.userId,
                   );
             },
             icon: const Icon(Icons.refresh),
@@ -84,6 +113,12 @@ class _DashboardContent extends StatelessWidget {
           ),
         ],
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'dashboard_create_workspace',
+        onPressed: _showCreateWorkspaceDialog,
+        icon: const Icon(Icons.add),
+        label: const Text('New Workspace'),
+      ),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,15 +126,12 @@ class _DashboardContent extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
               child: Text(
-                'Welcome, $userName!',
+                'Welcome, ${widget.userName}!',
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
             ),
-
-            _DashboardStatistics(userId: userId),
-
+            _DashboardStatistics(userId: widget.userId),
             const Divider(height: 24),
-
             const WorkspacesView(embedded: true),
           ],
         ),
@@ -168,14 +200,13 @@ class _DashboardStatistics extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 12),
-
                 GridView.count(
                   crossAxisCount: 2,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 12,
-                  childAspectRatio: 2.5,
+                  childAspectRatio: 2.2,
                   children: [
                     _StatCard(
                       title: 'Projects',
@@ -215,12 +246,9 @@ class _DashboardStatistics extends StatelessWidget {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 16),
-
                 Row(
-                  mainAxisAlignment:
-                      MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text(
                       'Completion Rate',
@@ -236,9 +264,7 @@ class _DashboardStatistics extends StatelessWidget {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 8),
-
                 LinearProgressIndicator(
                   value: stats.completionPercentage,
                   minHeight: 8,
@@ -286,6 +312,7 @@ class _StatCard extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -295,7 +322,7 @@ class _StatCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 2),
                   Text(
                     '$value',
                     style: Theme.of(context)
