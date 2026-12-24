@@ -20,7 +20,9 @@ class DashboardView extends StatelessWidget {
 
     if (sessionState is! SessionAuthenticated) {
       return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
       );
     }
 
@@ -82,28 +84,34 @@ class _DashboardContent extends StatelessWidget {
           ),
         ],
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-            child: Text(
-              'Welcome, $userName!',
-              style: Theme.of(context).textTheme.headlineSmall,
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+              child: Text(
+                'Welcome, $userName!',
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
             ),
-          ),
-          _DashboardStatistics(userId: userId),
-          const Expanded(
-            child: WorkspacesView(),
-          ),
-        ],
+
+            _DashboardStatistics(userId: userId),
+
+            const Divider(height: 24),
+
+            const WorkspacesView(embedded: true),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _DashboardStatistics extends StatelessWidget {
-  const _DashboardStatistics({required this.userId});
+  const _DashboardStatistics({
+    required this.userId,
+  });
 
   final String userId;
 
@@ -111,7 +119,8 @@ class _DashboardStatistics extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<DashboardCubit, DashboardState>(
       builder: (context, state) {
-        if (state is DashboardLoading || state is DashboardInitial) {
+        if (state is DashboardLoading ||
+            state is DashboardInitial) {
           return const SizedBox(
             height: 180,
             child: Center(
@@ -133,9 +142,9 @@ class _DashboardStatistics extends StatelessWidget {
                   const SizedBox(height: 8),
                   TextButton.icon(
                     onPressed: () {
-                      context.read<DashboardCubit>().loadDashboard(
-                            userId: userId,
-                          );
+                      context
+                          .read<DashboardCubit>()
+                          .loadDashboard(userId: userId);
                     },
                     icon: const Icon(Icons.refresh),
                     label: const Text('Try Again'),
@@ -159,8 +168,9 @@ class _DashboardStatistics extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 12),
+
                 GridView.count(
-                  crossAxisCount: 2,  
+                  crossAxisCount: 2,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   crossAxisSpacing: 12,
@@ -205,9 +215,12 @@ class _DashboardStatistics extends StatelessWidget {
                     ),
                   ],
                 ),
+
                 const SizedBox(height: 16),
+
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment:
+                      MainAxisAlignment.spaceBetween,
                   children: [
                     const Text(
                       'Completion Rate',
@@ -223,7 +236,9 @@ class _DashboardStatistics extends StatelessWidget {
                     ),
                   ],
                 ),
+
                 const SizedBox(height: 8),
+
                 LinearProgressIndicator(
                   value: stats.completionPercentage,
                   minHeight: 8,
@@ -263,7 +278,11 @@ class _StatCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(icon, color: color, size: 26),
+            Icon(
+              icon,
+              color: color,
+              size: 26,
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
