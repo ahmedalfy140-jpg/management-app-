@@ -162,43 +162,61 @@ class CommentCubit extends Cubit<CommentState> {
     }
   }
 
-  Future<void> createReply({
-    required String workspaceId,
-    required String projectId,
-    required String taskId,
-    required String commentId,
-    required CommentReply reply,
-  }) async {
+
+Future<void> createReply({
+  required String workspaceId,
+  required String projectId,
+  required String taskId,
+  required String commentId,
+  required CommentReply reply,
+  required String userId,
+  required String userName,
+  required String taskName,
+}) async {
+  emit(state.copyWith(
+    isSubmitting: true,
+    clearError: true,
+    clearSuccess: true,
+  ));
+
+  try {
+    // Add reply
+    await addCommentReply(
+      workspaceId: workspaceId,
+      projectId: projectId,
+      taskId: taskId,
+      commentId: commentId,
+      reply: reply,
+    );
+
+    if (isClosed) return;
+
+    // Create activity
+    await createDashboardActivity(
+      workspaceId: workspaceId,
+      userId: userId,
+      userName: userName,
+      type: ActivityType.replyAdded,
+      targetId: taskId,
+      targetName: taskName,
+    );
+
+    if (isClosed) return;
+
     emit(state.copyWith(
-      isSubmitting: true,
-      clearError: true,
-      clearSuccess: true,
+      isSubmitting: false,
+      successMessage: 'Reply added successfully',
     ));
+  } catch (error) {
+    if (isClosed) return;
 
-    try {
-      await addCommentReply(
-        workspaceId: workspaceId,
-        projectId: projectId,
-        taskId: taskId,
-        commentId: commentId,
-        reply: reply,
-      );
-
-      if (isClosed) return;
-
-      emit(state.copyWith(
-        isSubmitting: false,
-        successMessage: 'Reply added successfully',
-      ));
-    } catch (error) {
-      if (isClosed) return;
-
-      emit(state.copyWith(
-        isSubmitting: false,
-        errorMessage: error.toString(),
-      ));
-    }
+    emit(state.copyWith(
+      isSubmitting: false,
+      errorMessage: error.toString(),
+    ));
   }
+}
+
 
   Future<void> removeComment({
     required String workspaceId,

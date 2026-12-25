@@ -1,3 +1,4 @@
+
 import 'package:equatable/equatable.dart';
 
 enum ActivityType {
@@ -5,6 +6,7 @@ enum ActivityType {
   taskCreated,
   taskStatusChanged,
   commentAdded,
+  replyAdded,
 }
 
 class DashboardActivity extends Equatable {

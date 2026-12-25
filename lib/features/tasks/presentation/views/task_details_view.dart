@@ -243,7 +243,7 @@ if (authState is SessionAuthenticated) {
               comment: comment,
               workspaceId: widget.workspace.id,
               projectId: widget.project.id,
-              taskId: widget.task.id,
+              taskId: widget.task.id, taskName: widget.task.title,
             );
           }).toList(),
         );

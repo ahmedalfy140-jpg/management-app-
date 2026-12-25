@@ -17,12 +17,14 @@ class TaskCommentCard extends StatefulWidget {
     required this.workspaceId,
     required this.projectId,
     required this.taskId,
+    required this.taskName,
   });
 
   final TaskComment comment;
   final String workspaceId;
   final String projectId;
   final String taskId;
+  final String taskName;
 
   @override
   State<TaskCommentCard> createState() => _TaskCommentCardState();
@@ -89,6 +91,9 @@ class _TaskCommentCardState extends State<TaskCommentCard> {
         taskId: widget.taskId,
         commentId: widget.comment.id,
         reply: reply,
+        userId: sessionState.user.id,
+        userName: sessionState.user.name,
+        taskName: widget.taskName,
       );
 
       if (!mounted) return;
@@ -249,20 +254,14 @@ class _TaskCommentCardState extends State<TaskCommentCard> {
                   ),
               ],
             ),
-
             const SizedBox(height: 8),
-
             Text(widget.comment.message),
-
             const SizedBox(height: 8),
-
             Text(
               widget.comment.createdAt?.toLocal().toString() ?? '',
               style: Theme.of(context).textTheme.bodySmall,
             ),
-
             const Divider(),
-
             TextButton.icon(
               onPressed: _toggleReplies,
               icon: Icon(
@@ -274,12 +273,9 @@ class _TaskCommentCardState extends State<TaskCommentCard> {
                 _showReplies ? 'Hide Replies' : 'View Replies',
               ),
             ),
-
             if (_showReplies) ...[
               _buildReplies(),
-
               const SizedBox(height: 8),
-
               Row(
                 children: [
                   Expanded(
