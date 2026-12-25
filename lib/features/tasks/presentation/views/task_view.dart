@@ -67,14 +67,15 @@ class _TaskContentState extends State<_TaskContent> {
 
     if (sessionState is! SessionAuthenticated) return;
 
-    await context.read<TaskCubit>().createTask(
-      projectId: widget.project.id,
-      workspaceId: widget.workspace.id,
-      title: result['title'] as String,
-      description: result['description'] as String,
-      priority: result['priority'] as TaskPriority,
-      createdBy: sessionState.user.id,
-    );
+   await context.read<TaskCubit>().createTask(
+  projectId: widget.project.id,
+  workspaceId: widget.workspace.id,
+  title: result['title'] as String,
+  description: result['description'] as String,
+  priority: result['priority'] as TaskPriority,
+  createdBy: sessionState.user.id,
+  userName: sessionState.user.name,
+);
   }
 
   void _updateTaskStatus({

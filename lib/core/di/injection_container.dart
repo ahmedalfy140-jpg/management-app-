@@ -170,13 +170,16 @@ sl.registerFactory<WorkspaceCubit>(
   () => DeleteTaskUseCase(sl()),
 );
 
+
   sl.registerFactory<TaskCubit>(
-    () => TaskCubit(
-      createTask: sl(),
-      getProjectTasks: sl(),
-      updateTaskStatus: sl(), deleteTask: sl(),
-    ),
-  );
+  () => TaskCubit(
+    createTask: sl(),
+    getProjectTasks: sl(),
+    updateTaskStatus: sl(),
+    deleteTask: sl(),
+    createDashboardActivity: sl(),
+  ),
+);
     // Comments & Replies
 
   sl.registerLazySingleton<CommentRemoteDataSource>(
