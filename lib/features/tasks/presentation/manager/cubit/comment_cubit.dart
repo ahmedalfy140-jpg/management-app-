@@ -6,6 +6,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:project_management_app/features/tasks/domain/entities/task_comment.dart';
 import 'package:project_management_app/features/tasks/domain/entities/comment_reply.dart';
 import 'package:project_management_app/features/tasks/domain/usecases/comment_usecases.dart';
+
+import 'package:project_management_app/features/dashboard/domain/entities/dashboard_activity.dart';
+import 'package:project_management_app/features/dashboard/domain/usecases/create_dashboard_activity_usecase.dart';
+
 import 'comment_state.dart';
 
 class CommentCubit extends Cubit<CommentState> {
@@ -16,6 +20,7 @@ class CommentCubit extends Cubit<CommentState> {
     required this.addCommentReply,
     required this.getCommentReplies,
     required this.deleteCommentReply,
+    required this.createDashboardActivity,
   }) : super(const CommentState());
 
   final AddComment addComment;
@@ -24,6 +29,8 @@ class CommentCubit extends Cubit<CommentState> {
   final AddCommentReply addCommentReply;
   final GetCommentReplies getCommentReplies;
   final DeleteCommentReply deleteCommentReply;
+
+  final CreateDashboardActivityUsecase createDashboardActivity;
 
   StreamSubscription<List<TaskComment>>? _commentsSubscription;
 
@@ -110,6 +117,9 @@ class CommentCubit extends Cubit<CommentState> {
     required String projectId,
     required String taskId,
     required TaskComment comment,
+    required String userId,
+    required String userName,
+    required String taskName,
   }) async {
     emit(state.copyWith(
       isSubmitting: true,
@@ -123,6 +133,17 @@ class CommentCubit extends Cubit<CommentState> {
         projectId: projectId,
         taskId: taskId,
         comment: comment,
+      );
+
+      if (isClosed) return;
+
+      await createDashboardActivity(
+        workspaceId: workspaceId,
+        userId: userId,
+        userName: userName,
+        type: ActivityType.commentAdded,
+        targetId: taskId,
+        targetName: taskName,
       );
 
       if (isClosed) return;

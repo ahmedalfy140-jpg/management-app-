@@ -205,7 +205,7 @@ sl.registerFactory<WorkspaceCubit>(
     deleteComment: sl(),
     addCommentReply: sl(),
     getCommentReplies: sl(),
-    deleteCommentReply: sl(),
+    deleteCommentReply: sl(), createDashboardActivity:sl() ,
   ),
 );
 

@@ -80,12 +80,19 @@ class _TaskDetailsContentState extends State<_TaskDetailsContent> {
       createdAt: DateTime.now(),
     );
 
-    await context.read<CommentCubit>().createComment(
-          workspaceId: widget.workspace.id,
-          projectId: widget.project.id,
-          taskId: widget.task.id,
-          comment: comment,
-        );
+ final authState = context.read<AuthSessionCubit>().state;
+
+if (authState is SessionAuthenticated) {
+  await context.read<CommentCubit>().createComment(
+    workspaceId: widget.workspace.id,
+    projectId: widget.project.id,
+    taskId: widget.task.id,
+    comment: comment,
+    userId: authState.user.id,
+    userName: authState.user.name,
+    taskName: widget.task.title,
+  );
+}
 
     if (!mounted) return;
 
