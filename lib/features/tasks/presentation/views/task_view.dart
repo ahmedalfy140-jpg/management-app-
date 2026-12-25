@@ -78,15 +78,23 @@ class _TaskContentState extends State<_TaskContent> {
 );
   }
 
-  void _updateTaskStatus({
-    required String taskId,
-    required TaskStatus status,
-  }) {
-    context.read<TaskCubit>().updateTaskStatus(
-      taskId: taskId,
-      status: status,
-    );
-  }
+void _updateTaskStatus({
+  required Task task,
+  required TaskStatus status,
+}) {
+  final sessionState = sl<AuthSessionCubit>().state;
+
+  if (sessionState is! SessionAuthenticated) return;
+
+  context.read<TaskCubit>().updateTaskStatus(
+    taskId: task.id,
+    status: status,
+    workspaceId: widget.workspace.id,
+    userId: sessionState.user.id,
+    userName: sessionState.user.name,
+    taskName: task.title,
+  );
+}
 
   void _deleteTask (String taskId){
     context.read<TaskCubit>().deleteTask(taskId: taskId);
@@ -219,7 +227,7 @@ class _TaskContentState extends State<_TaskContent> {
               task: task,
               onStatusChanged: (newStatus) {
                 _updateTaskStatus(
-                  taskId: task.id,
+                  task: task,
                   status: newStatus,
                 );
               },

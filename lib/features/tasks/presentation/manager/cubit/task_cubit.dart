@@ -101,19 +101,37 @@ class TaskCubit extends Cubit<TaskState> {
     );
   }
 
-  Future<void> updateTaskStatus({
-    required String taskId,
-    required TaskStatus status,
-  }) async {
+Future<void> updateTaskStatus({
+  required String taskId,
+  required TaskStatus status,
+  required String workspaceId,
+  required String userId,
+  required String userName,
+  required String taskName,
+}) async {
+  try {
+    await _updateTaskStatus(
+      taskId: taskId,
+      status: status,
+    );
+
+    // Log task status change activity
     try {
-      await _updateTaskStatus(
-        taskId: taskId,
-        status: status,
+      await _createDashboardActivity(
+        workspaceId: workspaceId,
+        userId: userId,
+        userName: userName,
+        type: ActivityType.taskStatusChanged,
+        targetId: taskId,
+        targetName: taskName,
       );
     } catch (error) {
-      emit(TaskFailure(error.toString()));
+      debugPrint('Failed to log task status activity: $error');
     }
+  } catch (error) {
+    emit(TaskFailure(error.toString()));
   }
+}
 
   Future<void> deleteTask({required String taskId}) async {
     try {
