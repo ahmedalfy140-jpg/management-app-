@@ -62,12 +62,13 @@ class _ProjectsContentState extends State<_ProjectsContent> {
 
     if (sessionState is! SessionAuthenticated) return;
 
-    await context.read<ProjectCubit>().createProject(
-      workspaceId: widget.workspace.id,
-      name: result['name']!,
-      description: result['description'] ?? '',
-      ownerId: sessionState.user.id,
-    );
+  await context.read<ProjectCubit>().createProject(
+  workspaceId: widget.workspace.id,
+  name: result['name']!,
+  description: result['description'] ?? '',
+  ownerId: sessionState.user.id,
+  userName: sessionState.user.name,
+);
   }
 
   // =========================

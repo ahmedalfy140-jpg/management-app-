@@ -1,10 +1,16 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
+import 'package:project_management_app/features/dashboard/data/datasource/dashboard_activity_remote_data_source.dart';
 import 'package:project_management_app/features/dashboard/data/datasource/dashboard_remote_data_source.dart';
-import 'package:project_management_app/features/dashboard/data/datasource/repositories/dashboard_repository_impl.dart';
+import 'package:project_management_app/features/dashboard/data/repositories/dashboard_activity_repository_impl.dart';
+import 'package:project_management_app/features/dashboard/data/repositories/dashboard_repository_impl.dart';
+import 'package:project_management_app/features/dashboard/domain/repositories/dashboard_activity_repository.dart';
 import 'package:project_management_app/features/dashboard/domain/repositories/dashboard_repository.dart';
+import 'package:project_management_app/features/dashboard/domain/usecases/create_dashboard_activity_usecase.dart';
 import 'package:project_management_app/features/dashboard/domain/usecases/get_dashboard_stats_usecase.dart';
+import 'package:project_management_app/features/dashboard/domain/usecases/get_recent_activities_usecase.dart';
+import 'package:project_management_app/features/dashboard/presentation/manager/cubit/dashboard_activity_cubit.dart';
 import 'package:project_management_app/features/dashboard/presentation/manager/cubit/dashboard_cubit.dart';
 
 import 'package:project_management_app/features/projects/data/data/project_remote_data_source.dart';
@@ -137,12 +143,15 @@ sl.registerFactory<WorkspaceCubit>(
   sl.registerLazySingleton(() => GetWorkspaceProjectsUsecase(sl()));
   sl.registerLazySingleton(()=> DeleteProjectUsecase(sl()));
 
+ 
   sl.registerFactory<ProjectCubit>(
-    () => ProjectCubit(
-      createProject: sl(),
-      getWorkspaceProjects: sl(), deleteProject: sl(),
-    ),
-  );
+  () => ProjectCubit(
+    createProject: sl(),
+    getWorkspaceProjects: sl(),
+    deleteProject: sl(),
+    createDashboardActivity: sl(),
+  ),
+);
 
   // Tasks
 
@@ -248,5 +257,29 @@ sl.registerLazySingleton(
 
 sl.registerFactory<DashboardCubit>(
   () => DashboardCubit(getDashboardStats: sl()),
+);
+// Dashboard Activity
+
+sl.registerLazySingleton<DashboardActivityRemoteDataSource>(
+  () => DashboardActivityRemoteDataSource(firestore: sl()),
+);
+
+sl.registerLazySingleton<DashboardActivityRepository>(
+  () => DashboardActivityRepositoryImpl(
+    remoteDataSource: sl(),
+  ),
+);
+
+sl.registerLazySingleton(
+  () => GetRecentActivitiesUsecase(sl()),
+);
+
+sl.registerFactory<DashboardActivityCubit>(
+  () => DashboardActivityCubit(
+    getRecentActivities: sl(),
+  ),
+);
+sl.registerLazySingleton(
+  () => CreateDashboardActivityUsecase(sl()),
 );
 }
