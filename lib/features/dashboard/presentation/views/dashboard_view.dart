@@ -161,11 +161,13 @@ class _DashboardContentState extends State<_DashboardContent> {
               ),
               _DashboardStatistics(userId: widget.userId),
               const Divider(height: 24),
+               const WorkspacesView(embedded: true),
 
-              const _RecentActivitiesSection(),
+              
 
               const Divider(height: 24),
-              const WorkspacesView(embedded: true),
+             
+              const _RecentActivitiesSection(),
             ],
           ),
         ),
